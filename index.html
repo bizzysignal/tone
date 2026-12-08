@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e1b2c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Portal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="config.js"></script>
+<title>Secure Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0e1b2c; --ink2:#1b2f4a; --steel:#1f5fa8; --steel-soft:#e4edf8;
+  --paper:#f2f4f7; --panel:#ffffff; --line:#d3dae3; --line-soft:#e7ebf0;
+  --text:#16202e; --muted:#566478;
+  --seal:#b7791f; --seal-soft:#f8ecd2;
+  --ok:#1b7f4b; --ok-soft:#dff3e8; --bad:#b42318; --bad-soft:#fde4e1; --warn:#946200; --warn-soft:#fdf0cc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);font-size:15px;line-height:1.5;color:var(--text);background:var(--paper)}
+[hidden]{display:none!important}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.25}
+h1{font-size:24px} h2{font-size:17px} h3{font-size:15px}
+a{color:var(--steel)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #6aa5ea;outline-offset:2px}
+.mono{font-family:var(--mono);font-size:.92em}
+.muted{color:var(--muted)} .small{font-size:13px}
+
+/* shell */
+#app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+#nav{background:var(--ink);color:#e8eef6;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:20px 14px}
+.brand{padding:4px 8px 18px;border-bottom:1px solid #2a3f5c;margin-bottom:12px}
+.brand b{display:block;font-size:16px;line-height:1.3}
+.brand span{font-size:12.5px;color:#9fb2cb}
+#nav nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow:auto}
+#nav nav button{display:flex;align-items:center;gap:10px;background:none;border:0;color:#cdd9e8;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14.5px}
+#nav nav button:hover{background:#17294299}
+#nav nav button[aria-current="page"]{background:#24405f;color:#fff}
+#nav nav .badge{margin-left:auto;background:var(--seal);color:#fff;border-radius:99px;padding:0 8px;font-size:12px}
+.who{border-top:1px solid #2a3f5c;padding:12px 8px 0;font-size:13px}
+.who b{display:block;font-size:14px}.who span{color:#9fb2cb}
+.who button{margin-top:10px;width:100%;background:#17294299;border:1px solid #2f4868;color:#e8eef6;border-radius:8px;padding:8px;cursor:pointer}
+#main{min-width:0}
+#topbar{display:none;background:var(--ink);color:#fff;padding:10px 14px;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+#topbar button{background:none;border:1px solid #3a5476;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+#view{padding:28px 32px 60px;max-width:1280px}
+.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.pagehead p{margin:4px 0 0;color:var(--muted);max-width:70ch}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* controls */
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:500;min-height:38px}
+.btn:hover{border-color:#aeb9c8;background:#f8fafc}
+.btn.primary{background:var(--steel);border-color:var(--steel);color:#fff}
+.btn.primary:hover{background:#184e8c}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.sm{padding:4px 10px;min-height:30px;font-size:13.5px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label,.field .lbl{font-weight:500;font-size:13.5px}
+.field .req{color:var(--bad)}
+.field .hint{font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=password],input[type=search],input[type=email],input[type=datetime-local],input[type=date],input[type=number],select,textarea{width:100%;border:1px solid #b9c3d0;border-radius:8px;padding:8px 10px;background:#fff;min-height:38px}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--steel)}
+input.invalid,select.invalid,textarea.invalid{border-color:var(--bad);background:#fff8f7}
+.person{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.person input::placeholder{color:#8a96a8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 16px}
+.grid .wide{grid-column:1/-1}
+.check{display:flex;gap:8px;align-items:center}
+.check input{width:18px;height:18px}
+
+/* surfaces */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.panel+.panel{margin-top:16px}
+.panel>h2{margin-bottom:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+.cols .panel+.panel{margin-top:0}
+.banner{border-radius:10px;padding:12px 14px;border:1px solid;font-size:14.5px}
+.banner.err{background:var(--bad-soft);border-color:#f2b8b1;color:#7a1710}
+.banner.ok{background:var(--ok-soft);border-color:#a9dcc0;color:#0f5333}
+.banner.warn{background:var(--warn-soft);border-color:#ecd28d;color:#6b4700}
+.banner.bad{background:var(--bad-soft);border-color:#f2b8b1;color:#7a1710}
+.integrity{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.integrity .seal{flex:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:left;cursor:pointer;font:inherit}
+.kpi:hover{border-color:var(--steel)}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-weight:600}
+.kpi span{color:var(--muted);font-size:13.5px}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar .row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:3px}
+.bar .track{height:8px;background:var(--line-soft);border-radius:99px;overflow:hidden}
+.bar .fill{height:100%;background:var(--steel);border-radius:99px}
+.empty{padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;background:#fbfcfd}
+.pill{display:inline-block;border-radius:99px;padding:1px 10px;font-size:12.5px;font-weight:500;border:1px solid transparent;white-space:nowrap}
+.p-store{background:var(--steel-soft);color:#17497f}
+.p-lab{background:#dcf1ee;color:#0f5a52}
+.p-io{background:var(--seal-soft);color:#7a4d08}
+.p-court{background:#ece4f6;color:#4b2a7b}
+.p-dpp{background:#e3e7f8;color:#2c3a8c}
+.p-ssa{background:#fde7ec;color:#8a1f3c}
+.sim{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfcfd}
+.p-closed{background:#e6e9ee;color:#46515f}
+.p-lab-none{background:#f0f2f5;color:var(--muted)}
+.p-lab-open{background:var(--warn-soft);color:var(--warn)}
+.p-lab-done{background:var(--ok-soft);color:var(--ok)}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 7px;margin-left:6px;background:var(--seal-soft);color:#7a4d08;border:1px solid #e8cf9a}
+.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:#f2b8b1}
+
+/* tables */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top;font-size:14px}
+th{background:#f6f8fa;font-weight:600;white-space:nowrap;font-size:13px;color:#334155}
+tbody tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer} tr.click:hover td{background:#f6f9fd}
+tr.click:focus-visible{outline-offset:-3px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:end}
+.toolbar .field{min-width:150px}
+.toolbar .grow{flex:1;min-width:220px}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:13.5px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:20px 0 16px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;font-weight:500;color:var(--muted);white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--steel)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin:0}
+.facts dt{font-size:12.5px;color:var(--muted)} .facts dd{margin:0 0 6px;font-weight:500;word-break:break-word}
+details.sec{border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:16px}
+details.sec>summary{padding:14px 18px;cursor:pointer;font-weight:600;list-style:none}
+details.sec[open]>summary{border-bottom:1px solid var(--line-soft)}
+details.sec>div{padding:18px}
+fieldset.sec{border:1px solid var(--line);border-radius:12px;background:#fff;margin:16px 0 0;padding:18px}
+fieldset.sec legend{font-weight:600;padding:0 8px;font-size:15.5px}
+
+/* custody chain: the memorable element */
+.chain{list-style:none;margin:0;padding:0}
+.chain>li{position:relative;padding:0 0 20px 52px}
+.chain>li::before{content:"";position:absolute;left:19px;top:34px;bottom:-4px;width:4px;border-radius:2px;background:linear-gradient(var(--ink2),var(--ink2))}
+.chain>li:last-child::before{display:none}
+.chain>li.bad::before{background:repeating-linear-gradient(var(--bad) 0 6px,transparent 6px 11px)}
+.node{position:absolute;left:6px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--seal-soft);border:3px solid var(--seal);display:grid;place-items:center;color:var(--seal);font-weight:700;font-size:13px}
+.chain>li.bad .node{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.chain>li.sys .node{background:#eef1f5;border-color:#8a96a8;color:#5b6778}
+.evt{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.evt header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}
+.evt h3 small{font-weight:400;color:var(--muted);margin-left:8px}
+.evt dl{margin:8px 0 0;display:grid;grid-template-columns:150px 1fr;gap:4px 14px;font-size:14px}
+.evt dt{color:var(--muted)} .evt dd{margin:0;word-break:break-word}
+.evt footer{margin-top:10px;padding-top:8px;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.sealchip{font-family:var(--mono);font-size:12px;border-radius:99px;padding:1px 9px;background:var(--seal-soft);color:#7a4d08;border:1px solid #e8cf9a}
+.sealchip.bad{background:var(--bad-soft);color:var(--bad);border-color:#f2b8b1}
+.diff{display:block}.diff s{color:var(--bad)}.diff ins{color:var(--ok);text-decoration:none;font-weight:500}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.photo{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;text-align:left;padding:0}
+.photo .ph{aspect-ratio:4/3;background:#e9edf2;display:grid;place-items:center;color:var(--muted);font-size:13px}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo div.cap{padding:8px 10px;font-size:12.5px}
+
+/* modal, toast, overlays */
+#modal-root{position:fixed;inset:0;pointer-events:none;z-index:50}
+.scrim{position:fixed;inset:0;background:#0b1522aa;display:grid;place-items:center;padding:16px;pointer-events:auto;overflow:auto}
+.dialog{background:#fff;border-radius:14px;width:min(720px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 18px 50px #00000055}
+.dialog.wide{width:min(960px,100%)}
+.dialog>header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dialog>.body{padding:20px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.dialog>footer{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.x{background:none;border:0;font-size:22px;line-height:1;cursor:pointer;color:var(--muted);padding:4px 8px}
+#toasts{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:8px;z-index:70}
+.toast{background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 8px 24px #0004;max-width:360px;font-size:14px}
+.toast.err{background:var(--bad)} .toast.ok{background:var(--ok)}
+.fullscreen{position:fixed;inset:0;background:var(--ink);color:#fff;display:grid;place-items:center;padding:24px;z-index:90;text-align:center}
+.fullscreen .card{max-width:480px}
+.fullscreen h1{margin-bottom:10px}
+.fullscreen p{color:#b9c8dc;margin:0 0 18px}
+.logincard{background:#fff;color:var(--text);border-radius:14px;padding:28px 28px 22px;max-width:400px;width:100%;text-align:left;box-shadow:0 20px 50px #0006}
+.logincard h1{font-size:22px;margin:14px 0 4px}
+.logincard p{color:var(--muted);margin:0 0 16px;font-size:14.5px}
+.logincard form{display:flex;flex-direction:column;gap:14px}
+.logincard .foot{margin:16px 0 0;font-size:13px;color:var(--muted)}
+.logincard .btn{width:100%}
+.pwwrap{position:relative}
+.pwwrap input{padding-right:64px}
+.pwwrap button{position:absolute;right:4px;top:4px;bottom:4px;border:0;background:none;color:var(--steel);cursor:pointer;font-weight:500;padding:0 10px;border-radius:6px}
+.rules{font-size:13px;color:var(--muted);margin:0}
+.who .linkbtn{margin-top:8px}
+.spinner{width:34px;height:34px;border-radius:50%;border:4px solid #ffffff33;border-top-color:#fff;margin:0 auto 14px;animation:spin 1s linear infinite}
+.spinner.dark{border-color:#0002;border-top-color:var(--steel)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{padding:60px 0;text-align:center;color:var(--muted)}
+#idlewarn{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:80;background:var(--warn-soft);border:1px solid #ecd28d;color:#6b4700;border-radius:10px;padding:10px 16px;box-shadow:0 6px 20px #0003}
+
+
+/* statistics */
+.stats{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start}
+.builder{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 16px 12px}
+.builder .grp{padding:14px 0;border-top:1px solid var(--line-soft)}
+.builder .grp:first-of-type{border-top:0;padding-top:0}
+.builder .grp>.lbl{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+.builder .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 11px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:#aeb9c8}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.pick{border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:8px}
+.pick>summary{padding:8px 10px;cursor:pointer;font-size:14px;display:flex;justify-content:space-between;gap:8px;list-style:none}
+.pick>summary::-webkit-details-marker{display:none}
+.pick>summary span.n{color:var(--muted);font-size:13px}
+.pick[open]>summary{border-bottom:1px solid var(--line-soft)}
+.pick .body{padding:8px 10px}
+.pick .list{max-height:190px;overflow:auto;margin-top:6px;display:flex;flex-direction:column;gap:2px}
+.pick label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:2px 0;cursor:pointer}
+.pick label input{margin-top:3px;flex:none}
+.pick label em{margin-left:auto;font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;padding-left:6px}
+.builder .run{position:sticky;bottom:-12px;background:linear-gradient(#fff0,#fff 14px);padding:14px 0 12px;margin-top:6px}
+.builder .run .btn{width:100%}
+.sheet{min-width:0}
+.sheet .title{font-size:21px;font-weight:600;line-height:1.3;max-width:62ch;margin:0 0 6px}
+.sheet .sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+.applied{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.applied button{border:1px solid #b9c9de;background:var(--steel-soft);color:#17497f;border-radius:99px;padding:2px 6px 2px 11px;font-size:13px;cursor:pointer}
+.applied button b{font-weight:600;margin-left:4px;padding:0 4px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line);background:#fff;margin-bottom:8px}
+.strip>div{padding:12px 16px 12px 14px;border-left:1px solid var(--line-soft)}
+.strip>div:first-child{border-left:0}
+.strip b{display:block;font-size:30px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.strip span{display:block;color:var(--muted);font-size:13.5px}
+.strip .d{font-size:13px;margin-top:2px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.strip .d.good{color:var(--ok)} .strip .d.worse{color:var(--bad)}
+.now{color:var(--muted);font-size:13.5px;margin:0 0 22px}
+.sheet section{margin:0 0 30px}
+.sheet section>h2{margin-bottom:4px}
+.sheet section>p.note{color:var(--muted);font-size:13.5px;margin:0 0 10px;max-width:72ch}
+table.fig td,table.fig th{font-variant-numeric:tabular-nums}
+table.fig td.n,table.fig th.n{text-align:right}
+table.fig td.name{font-weight:500;min-width:140px}
+table.fig th,table.fig td{padding:8px 9px}
+.pair{display:flex;flex-direction:column;gap:2px;min-width:84px;align-items:flex-end}
+.pair .v{font-variant-numeric:tabular-nums}
+.pair .b{height:6px;border-radius:3px;background:var(--steel);min-width:2px}
+.pair .b.prev{height:4px;background:#b9c6d8}
+.pair .cmp{font-size:12px;color:var(--muted)}
+tr.tot td{font-weight:600;background:#f6f8fa}
+.trend{display:flex;align-items:flex-end;gap:6px;height:170px;padding:6px 4px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.trend .m{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.trend .pairb{display:flex;align-items:flex-end;gap:3px;height:140px;width:100%;justify-content:center}
+.trend .pairb i{display:block;width:42%;max-width:18px;border-radius:3px 3px 0 0;background:var(--steel)}
+.trend .pairb i.c{background:var(--seal)}
+.trend .m small{font-size:11.5px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin:8px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--steel)}
+.legend i.c{background:var(--seal)}
+td.age{text-align:right;font-variant-numeric:tabular-nums}
+td.age.hot{background:var(--bad-soft);color:var(--bad);font-weight:600}
+.q{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:4px 12px;align-items:center;max-width:620px}
+.q .track{grid-column:1/-1;height:8px;background:var(--line-soft);border-radius:99px;overflow:hidden;margin-bottom:10px}
+.q .fill{height:100%;background:var(--steel)}
+.q b{text-align:right;font-variant-numeric:tabular-nums}
+.stats details.fold{margin-top:6px}
+.stats details.fold>summary{cursor:pointer;color:var(--steel);font-size:13.5px}
+@media (max-width:1000px){.stats{grid-template-columns:1fr}.builder{position:static;max-height:none}}
+@media (max-width:900px){
+  #app{grid-template-columns:1fr}
+  #nav{position:fixed;left:0;top:0;bottom:0;width:270px;transform:translateX(-100%);transition:transform .2s;z-index:40}
+  #nav.open{transform:none}
+  #topbar{display:flex}
+  #view{padding:18px 14px 50px}
+  .person{grid-template-columns:1fr}
+  .evt dl{grid-template-columns:1fr}
+}
+
+/* branding: ECU logo in the menu, CSMU logo faded behind the page, sign-in splash */
+.brand{display:flex;align-items:center;gap:10px}
+.brand .bl{width:46px;height:46px;flex:none;object-fit:contain;filter:drop-shadow(0 0 1.5px #9fb2cb)}
+.brand .bt{min-width:0}
+#wm{position:fixed;top:0;bottom:0;left:260px;right:0;background-position:center;background-repeat:no-repeat;background-size:min(52vw,520px) auto;opacity:.07;pointer-events:none;z-index:5}
+#splash{position:fixed;inset:0;z-index:120;background:#0b1424;display:grid;place-content:center;justify-items:center;gap:10px;color:#fff;cursor:pointer;opacity:1;transition:opacity .35s ease;overflow:hidden}
+#splash.out{opacity:0;pointer-events:none}
+#splash .sp-logo{width:min(34vw,190px);height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 8px 30px rgba(42,120,214,.5));animation:spLogo 1.1s cubic-bezier(.2,.8,.2,1) both}
+#splash .sp-word{font-weight:800;font-size:clamp(2rem,7vw,3.2rem);letter-spacing:.5em;margin-right:-.5em;animation:spWord 1.2s .5s ease-out both}
+#splash .sp-sub{font-size:.8rem;letter-spacing:.14em;color:#9fb4d4;animation:spWord 1s .9s ease-out both;text-align:center;padding:0 20px;text-transform:uppercase}
+#splash .sp-skip{position:absolute;bottom:22px;font-size:.74rem;color:#6f84a6;animation:spWord .6s 1.2s ease-out both}
+#splash .sp-rings i{position:absolute;left:50%;top:42%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(42,120,214,.55);opacity:0;animation:spRing 2.2s ease-out infinite}
+#splash .sp-rings i:nth-child(2){animation-delay:.5s}#splash .sp-rings i:nth-child(3){animation-delay:1s}
+@keyframes spLogo{from{transform:scale(.55) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes spWord{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes spRing{0%{transform:scale(.6);opacity:.7}100%{transform:scale(4.2);opacity:0}}
+#splash.reduce *{animation:none!important}
+@media (max-width:860px){#wm{left:0}}
+#view .pagehead{padding-right:54px}
+#bell{position:fixed;top:12px;right:22px;z-index:40}
+#bell>button{position:relative;background:#fff;border:1px solid var(--line);border-radius:50%;width:42px;height:42px;cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 4px #0002}
+#bell>button:hover{background:#f3f6fa}
+#bell .dot{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:99px;background:var(--bad);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
+#bell .pop{position:absolute;right:0;top:50px;width:min(380px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 36px #0003;overflow:hidden}
+#bell .pop header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line-soft)}
+#bell .item{padding:12px 14px;border-bottom:1px solid var(--line-soft);border-left:4px solid var(--warn,#b7791f)}
+#bell .item.bad{border-left-color:var(--bad)}
+#bell .item.read{opacity:.6;border-left-color:var(--line)}
+#bell .item p{margin:2px 0 8px;font-size:13.5px;color:var(--muted)}
+#bell .none{padding:18px 14px;color:var(--muted)}
+#bell footer{padding:10px 14px;font-size:12.5px;color:var(--muted)}
+@media (max-width:860px){#bell{top:6px;right:12px}#bell>button{width:36px;height:36px}}
+@media print{#wm,#splash,#bell{display:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{#nav,#topbar,.actions,.toolbar,.builder{display:none!important}#app{display:block}.stats{display:block}}
+</style>
+</head>
+<body>
+
+<div id="boot" class="fullscreen"><div class="card"><div class="spinner"></div><h1>Secure Portal</h1><p>Opening...</p></div></div>
+<div id="login" class="fullscreen" hidden><div class="logincard" id="logincard"></div></div>
+<div id="app" hidden>
+  <aside id="nav" aria-label="Main navigation">
+    <div class="brand"><img class="bl" id="brand-logo" alt="ECU logo"><div class="bt"><b id="brand-unit"></b><span id="brand-service"></span></div></div>
+    <nav id="navlist"></nav>
+    <div class="who"><b id="who-name"></b><span id="who-role"></span><button id="installbtn" hidden>Install this app</button><button id="changepw" style="margin-top:8px">Change password</button><button id="signout" style="margin-top:8px">Sign out</button></div>
+  </aside>
+  <main id="main">
+    <div id="wm" aria-hidden="true"></div>
+    <div id="topbar"><button id="menubtn" aria-label="Open menu">Menu</button><b id="topbar-title"></b></div>
+    <div id="view" tabindex="-1"></div>
+  </main>
+</div>
+<div id="bell" hidden></div>
+<div id="idlewarn" hidden role="alert"></div>
+<div id="modal-root"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================ UTILITIES ============================ */
+function h(tag, attrs) {
+  var el = document.createElement(tag), value, kids = Array.prototype.slice.call(arguments, 2);
+  if (attrs) Object.keys(attrs).forEach(function (k) {
+    var v = attrs[k];
+    if (v == null || v === false) return;
+    if (k === 'class') el.className = v;
+    else if (k === 'value') value = v;
+    else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, '');
+    else el.setAttribute(k, v);
+  });
+  (function add(list) {
+    list.forEach(function (c) {
+      if (c == null || c === false) return;
+      if (Array.isArray(c)) return add(c);
+      el.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+    });
+  })(kids);
+  if (value !== undefined) el.value = value;
+  return el;
+}
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtT(s) {
+  if (!s) return '\u2014';
+  var d = String(s).slice(0, 10).split('-');
+  if (d.length < 3) return s;
+  return d[2] + ' ' + MONTHS[+d[1] - 1] + ' ' + d[0] + (String(s).length > 10 ? ', ' + String(s).slice(11, 16) : '');
+}
+function nowLocal() { return new Date(Date.now() - 4 * 3600 * 1000).toISOString().slice(0, 16); }
+function daysSince(s) { return Math.floor((Date.now() - Date.parse(s)) / 86400000); }
+function toast(msg, kind) {
+  var t = h('div', { class: 'toast ' + (kind || '') }, msg);
+  $('#toasts').appendChild(t);
+  setTimeout(function () { t.remove(); }, 4500);
+}
+function download(b64, name, mime) {
+  var bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  var url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+  var a = h('a', { href: url, download: name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 15000);
+}
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+/* ============================ STATE & API ============================ */
+var S = { token: null, user: null, can: {}, cfg: {}, view: null, register: null, lastActive: Date.now(), lastPing: Date.now(), locked: false };
+
+var API_URL = (typeof window.CSMU_API_URL === 'string' && window.CSMU_API_URL) || '';
+function keep(v) { try { if (v == null) sessionStorage.removeItem('csmu.t'); else sessionStorage.setItem('csmu.t', v); } catch (e) { /* storage may be blocked */ } }
+function kept() { try { return sessionStorage.getItem('csmu.t'); } catch (e) { return null; } }
+
+/** Sends one request. Inside Google's page it uses google.script.run; as an installed app it posts JSON to the web app. */
+function transport(action, payload) {
+  if (API_URL) {
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: S.token, action: action, payload: payload || {} }), redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .catch(function () { throw new Error('Cannot reach the server. Check your connection and try again.'); });
+  }
+  return new Promise(function (resolve, reject) {
+    google.script.run.withSuccessHandler(resolve)
+      .withFailureHandler(function (e) { reject(new Error((e && e.message) || 'Connection problem. Check your network and try again.')); })
+      .api(S.token, action, payload || {});
+  });
+}
+
+function call(action, payload) {
+  return transport(action, payload).then(function (res) {
+    if (res && res.ok) { if (res.token) { S.token = res.token; keep(S.token); } return res.data; }
+    var err = new Error(res ? res.error : 'No response from the server.');
+    err.code = res && res.code;
+    if (err.code === 'SESSION') { showLogin(err.message); err.handled = true; }
+    throw err;
+  });
+}
+
+/* ============================ SESSION & IDLE ============================ */
+function lockSession(msg) { showLogin(msg); }
+function activity() { S.lastActive = Date.now(); }
+['mousemove', 'keydown', 'click', 'touchstart', 'scroll'].forEach(function (ev) { window.addEventListener(ev, activity, { passive: true }); });
+setInterval(function () {
+  if (S.locked || !S.token) return;
+  var lim = (S.cfg.timeoutMinutes || 15) * 60000, idle = Date.now() - S.lastActive, w = $('#idlewarn');
+  if (idle >= lim) { call('session.end').catch(function () {}); S.token = null; showLogin('You were signed out after ' + S.cfg.timeoutMinutes + ' minutes of inactivity.'); return; }
+  if (idle >= lim - 60000) { w.hidden = false; w.textContent = 'You will be signed out in ' + Math.ceil((lim - idle) / 1000) + ' seconds. Move the mouse or press a key to stay signed in.'; }
+  else w.hidden = true;
+  if (S.lastActive > S.lastPing && Date.now() - S.lastPing > 90000) { S.lastPing = Date.now(); call('session.ping').catch(function () {}); }
+}, 1000);
+
+/* ============================ NOTIFICATION BELL (supervisors and administrators) ============================ */
+var BELL = { items: [], unread: 0, open: false, timer: null, info: null };
+var BELL_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14263f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+function bellApply(r) { BELL.items = r.items || []; BELL.unread = r.unread || 0; BELL.info = r; drawBell(); }
+async function bellRefresh() { if (!S.can || !S.can['notif'] || !S.token) return; try { bellApply(await call('notif.list')); } catch (e) { /* the bell is a convenience */ } }
+function bellStop() { clearInterval(BELL.timer); BELL.timer = null; BELL.open = false; var b = $('#bell'); if (b) { b.hidden = true; b.innerHTML = ''; } }
+function bellStart() {
+  bellStop();
+  if (!S.can || !S.can['notif']) return;
+  $('#bell').hidden = false; drawBell(); bellRefresh();
+  BELL.timer = setInterval(bellRefresh, 120000);
+}
+async function bellMark(arg) { try { bellApply(await call('notif.read', arg)); } catch (e) { if (!e.handled) toast(e.message, 'err'); } }
+function drawBell() {
+  var box = $('#bell'); if (!box || box.hidden) return; box.innerHTML = '';
+  var btn = h('button', { type: 'button', 'aria-label': 'Notifications, ' + BELL.unread + ' unread', 'aria-expanded': String(BELL.open), onclick: function (e) { e.stopPropagation(); BELL.open = !BELL.open; drawBell(); } });
+  btn.innerHTML = BELL_SVG; if (BELL.unread) btn.appendChild(h('span', { class: 'dot' }, String(BELL.unread)));
+  box.appendChild(btn);
+  if (!BELL.open) return;
+  var info = BELL.info || {}, list = BELL.items.length ? BELL.items.map(function (n) {
+    return h('div', { class: 'item ' + n.level + (n.read ? ' read' : '') }, h('b', null, n.title), h('p', null, n.text),
+      h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
+        info.canVerify && n.action === 'verify' ? h('button', { class: 'btn sm primary', onclick: function () { BELL.open = false; drawBell(); S.auditTab = 'verify'; go('audit'); } }, 'Run a full integrity check') : null,
+        n.read ? h('span', { class: 'muted small' }, 'Read') : h('button', { class: 'btn sm', onclick: function () { bellMark({ ids: [n.id] }); } }, 'Mark as read')));
+  }) : [h('div', { class: 'none' }, 'No notifications. Nothing needs your attention.')];
+  box.appendChild(h('div', { class: 'pop', role: 'dialog', 'aria-label': 'Notifications', onclick: function (e) { e.stopPropagation(); } },
+    h('header', null, h('b', null, 'Notifications'), BELL.unread ? h('button', { class: 'btn sm', onclick: function () { bellMark({ all: true }); } }, 'Mark all as read') : null),
+    list, h('footer', null, info.lastCheck ? 'Last full integrity check: ' + fmtT(info.lastCheck.at) + (info.lastCheck.ok ? ' (passed)' : ' (FAILED)') : 'No full integrity check has been run yet.')));
+}
+document.addEventListener('click', function () { if (BELL.open) { BELL.open = false; drawBell(); } });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && BELL.open) { BELL.open = false; drawBell(); } });
+
+/* ============================ BRANDING ============================ */
+var ECU_DEFAULT = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJFeGhpYml0IENvbnRyb2wgVW5pdCBsb2dvIj4KPHBvbHlnb24gcG9pbnRzPSIyMDAuMDAsMjQuMDAgMzUyLjQyLDExMi4wMCAzNTIuNDIsMjg4LjAwIDIwMC4wMCwzNzYuMDAgNDcuNTgsMjg4LjAwIDQ3LjU4LDExMi4wMCIgZmlsbD0iIzE0MjYzZiIvPgo8cG9seWdvbiBwb2ludHM9IjIwMC4wMCw1MC4wMCAzMjkuOTAsMTI1LjAwIDMyOS45MCwyNzUuMDAgMjAwLjAwLDM1MC4wMCA3MC4xMCwyNzUuMDAgNzAuMTAsMTI1LjAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNiNzc5MWYiIHN0cm9rZS13aWR0aD0iMyIvPgo8cG9seWdvbiBwb2ludHM9IjIwMC4wMCw5Ni4wMCAyOTAuMDcsMTQ4LjAwIDI5MC4wNywyNTIuMDAgMjAwLjAwLDMwNC4wMCAxMDkuOTMsMjUyLjAwIDEwOS45MywxNDguMDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFmNWZhOCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxjaXJjbGUgY3g9IjIwMC4wMCIgY3k9Ijk2LjAwIiByPSIxMSIgZmlsbD0iIzE0MjYzZiIgc3Ryb2tlPSIjYjc3OTFmIiBzdHJva2Utd2lkdGg9IjUiLz4KPGNpcmNsZSBjeD0iMjkwLjA3IiBjeT0iMTQ4LjAwIiByPSIxMSIgZmlsbD0iIzE0MjYzZiIgc3Ryb2tlPSIjYjc3OTFmIiBzdHJva2Utd2lkdGg9IjUiLz4KPGNpcmNsZSBjeD0iMjkwLjA3IiBjeT0iMjUyLjAwIiByPSIxMSIgZmlsbD0iIzE0MjYzZiIgc3Ryb2tlPSIjYjc3OTFmIiBzdHJva2Utd2lkdGg9IjUiLz4KPGNpcmNsZSBjeD0iMjAwLjAwIiBjeT0iMzA0LjAwIiByPSIxMSIgZmlsbD0iIzE0MjYzZiIgc3Ryb2tlPSIjYjc3OTFmIiBzdHJva2Utd2lkdGg9IjUiLz4KPGNpcmNsZSBjeD0iMTA5LjkzIiBjeT0iMjUyLjAwIiByPSIxMSIgZmlsbD0iIzE0MjYzZiIgc3Ryb2tlPSIjYjc3OTFmIiBzdHJva2Utd2lkdGg9IjUiLz4KPGNpcmNsZSBjeD0iMTA5LjkzIiBjeT0iMTQ4LjAwIiByPSIxMSIgZmlsbD0iIzE0MjYzZiIgc3Ryb2tlPSIjYjc3OTFmIiBzdHJva2Utd2lkdGg9IjUiLz4KPHBhdGggZD0iTTE2MS4wNiwxNzMuNSBIMTI0LjAgVjIyNi41IEgxNjEuMDYgTTEyNC4wLDIwMCBIMTU0LjUyNiIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEzIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPgo8cGF0aCBkPSJNMjExLjM2LDE4Mi4yNyBBMTUuMjgsMjYuNTAgMCAxIDAgMjExLjM2LDIxNy43MyIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEzIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPgo8cGF0aCBkPSJNMjQ1LjQ0LDE2Ny4wIFYyMTEuMjIgQTE1LjI4LDE1LjI4IDAgMCAwIDI3Ni4wLDIxMS4yMiBWMTY3LjAiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz4KPC9zdmc+Cg==';
+var BRAND = { csmu: '', ecu: ECU_DEFAULT };
+try { var bc = JSON.parse(localStorage.getItem('csmu.brand') || 'null'); if (bc) BRAND = { csmu: bc.csmu || '', ecu: bc.ecu || ECU_DEFAULT }; } catch (e) { /* no stored copy */ }
+function applyBrand() {
+  var lg = $('#brand-logo'); if (lg) lg.src = BRAND.ecu;
+  var wm = $('#wm'); if (wm) wm.style.backgroundImage = BRAND.csmu ? 'url("' + BRAND.csmu + '")' : 'none';
+}
+/** Fetches the logos (no sign-in needed) and keeps a copy so the next start shows them at once. */
+function loadBrand() {
+  return transport('brand.get', {}).then(function (res) {
+    if (res && res.ok && res.data) {
+      BRAND = { csmu: res.data.csmu || '', ecu: res.data.ecu || ECU_DEFAULT };
+      try { localStorage.setItem('csmu.brand', JSON.stringify({ csmu: res.data.csmu || '', ecu: res.data.ecu || '' })); } catch (e) { /* storage may be blocked */ }
+    }
+  }).catch(function () { /* the stored or built-in logos are used */ }).then(applyBrand);
+}
+/** After sign-in: the CSMU logo, then the ECU logo, then the system. Click or press a key to skip. */
+function playSplash() {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var steps = [];
+  if (BRAND.csmu) steps.push({ src: BRAND.csmu, word: 'CSMU', sub: S.cfg.unitName || '' });
+  steps.push({ src: BRAND.ecu, word: 'ECU', sub: 'Exhibit Control Management System' });
+  var finished = false, el = null, timer = null, resolveAll;
+  function end() { if (finished) return; finished = true; clearTimeout(timer); document.removeEventListener('keydown', end); if (el) el.classList.add('out'); setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); resolveAll(); }, reduce ? 120 : 380); }
+  function show(i) {
+    if (finished) return;
+    if (i >= steps.length) return end();
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    el = h('div', { id: 'splash', role: 'presentation' }, h('div', { class: 'sp-rings', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
+      h('img', { class: 'sp-logo', alt: '', src: steps[i].src }), h('div', { class: 'sp-word', 'aria-hidden': 'true' }, steps[i].word), h('div', { class: 'sp-sub' }, steps[i].sub), h('div', { class: 'sp-skip' }, 'Tap to skip'));
+    if (reduce) el.classList.add('reduce');
+    el.addEventListener('click', end);
+    document.body.appendChild(el);
+    timer = setTimeout(function () { show(i + 1); }, reduce ? 800 : 2000);
+  }
+  return new Promise(function (resolve) { resolveAll = resolve; document.addEventListener('keydown', end); show(0); });
+}
+
+async function enterApp(d, fresh) {
+  if (d.token) { S.token = d.token; keep(S.token); }
+  S.user = d.user; S.can = d.can; S.cfg = d.config; S.locked = false;
+  S.lastActive = Date.now(); S.lastPing = Date.now();
+  $('#brand-unit').textContent = S.cfg.unitName; $('#brand-service').textContent = S.cfg.service; applyBrand();
+  $('#who-name').textContent = (S.user.rank ? S.user.rank + ' ' : '') + S.user.name;
+  $('#who-role').textContent = S.cfg.roleLabels[S.user.role] || S.user.role;
+  document.title = 'Secure Portal';
+  buildNav(); bellStart();
+  await loadBrand();
+  if (fresh) { $('#boot').hidden = true; $('#login').hidden = true; await playSplash(); }
+  $('#boot').hidden = true; $('#login').hidden = true; $('#app').hidden = false;
+  go('dashboard');
+}
+
+/* ============================ SIGN IN ============================ */
+var lastEmail = '';
+function pwField(id, label, auto) {
+  var inp = h('input', { type: 'password', id: id, autocomplete: auto, required: true });
+  var tog = h('button', { type: 'button', 'aria-label': 'Show or hide ' + label.toLowerCase(), onclick: function () { var show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; tog.textContent = show ? 'Hide' : 'Show'; } }, 'Show');
+  return { input: inp, el: h('div', { class: 'field' }, h('label', { for: id }, label), h('div', { class: 'pwwrap' }, inp, tog)) };
+}
+function loginShell(title, sub) {
+  var card = $('#logincard'); card.innerHTML = '';
+  $('#boot').hidden = true; $('#app').hidden = true; $('#idlewarn').hidden = true; $('#login').hidden = false;
+  card.appendChild(sealIcon('var(--steel)'));
+  card.appendChild(h('h1', null, title)); if (sub) card.appendChild(h('p', null, sub));
+  return card;
+}
+function showLogin(msg) {
+  bellStop(); S.locked = true; S.token = null; keep(null); closeAllModals();
+  var card = loginShell('Sign in', 'Authorised users only.');
+  var err = h('div', { class: 'banner ' + (msg ? 'warn' : 'err'), role: 'alert', hidden: !msg }, msg || '');
+  var email = h('input', { type: 'email', id: 'lg-email', autocomplete: 'username', required: true, value: lastEmail, autocapitalize: 'off', spellcheck: 'false' });
+  var pw = pwField('lg-pw', 'Password', 'current-password');
+  var btn = h('button', { class: 'btn primary', type: 'submit' }, 'Sign in');
+  var form = h('form', { onsubmit: async function (e) {
+    e.preventDefault(); btn.disabled = true; btn.textContent = 'Signing in...'; err.hidden = true;
+    lastEmail = email.value.trim();
+    try {
+      var password = pw.input.value, d = await call('auth.login', { email: lastEmail, password: password });
+      if (d.mustChange) showChange(password, d.user); else enterApp(d, true);
+    } catch (x) { if (x.handled) return; err.className = 'banner err'; err.textContent = x.message; err.hidden = false; pw.input.value = ''; pw.input.focus(); }
+    btn.disabled = false; btn.textContent = 'Sign in';
+  } }, err, h('div', { class: 'field' }, h('label', { for: 'lg-email' }, 'Email address'), email), pw.el, btn);
+  card.appendChild(form);
+  card.appendChild(h('p', { class: 'foot' }, 'Forgotten your password? Ask a system administrator to reset it.'));
+  if (/iphone|ipad/i.test(navigator.userAgent) && !window.navigator.standalone) card.appendChild(h('p', { class: 'foot' }, 'To install on an iPhone or iPad, tap Share, then Add to Home Screen.'));
+  (lastEmail ? pw.input : email).focus();
+}
+function pwRules() { return h('p', { class: 'rules' }, 'At least 10 characters, with letters and at least one number. Do not use your email name or an easy word.'); }
+function showChange(current, user) {
+  var card = loginShell('Choose your password', 'Hello ' + (user && user.name ? user.name : '') + '. You signed in with a temporary password, so choose one of your own before you continue.');
+  var err = h('div', { class: 'banner err', role: 'alert', hidden: true });
+  var n1 = pwField('cp-new', 'New password', 'new-password'), n2 = pwField('cp-new2', 'Type it again', 'new-password');
+  var btn = h('button', { class: 'btn primary', type: 'submit' }, 'Save password and continue');
+  card.appendChild(h('form', { onsubmit: async function (e) {
+    e.preventDefault(); err.hidden = true;
+    if (n1.input.value !== n2.input.value) { err.textContent = 'The two passwords are not the same.'; err.hidden = false; return; }
+    btn.disabled = true; btn.textContent = 'Saving...';
+    try { var d = await call('auth.change', { current: current, newPassword: n1.input.value }); enterApp(d, true); }
+    catch (x) { if (!x.handled) { err.textContent = x.message; err.hidden = false; } }
+    btn.disabled = false; btn.textContent = 'Save password and continue';
+  } }, err, n1.el, n2.el, pwRules(), btn));
+  card.appendChild(h('p', { class: 'foot' }, h('a', { href: '#', onclick: function (e) { e.preventDefault(); call('session.end').catch(function () {}); showLogin(); } }, 'Sign in as someone else')));
+  n1.input.focus();
+}
+function changePasswordDialog() {
+  var cur = pwField('cpd-cur', 'Current password', 'current-password'), n1 = pwField('cpd-new', 'New password', 'new-password'), n2 = pwField('cpd-new2', 'Type the new password again', 'new-password');
+  openModal({ title: 'Change password', body: h('div', { style: 'display:flex;flex-direction:column;gap:14px' }, cur.el, n1.el, n2.el, pwRules()), actions: [{ label: 'Cancel' }, { label: 'Save password', kind: 'primary', onClick: async function () {
+    if (n1.input.value !== n2.input.value) throw new Error('The two passwords are not the same.');
+    await call('auth.change', { current: cur.input.value, newPassword: n1.input.value }); toast('Password changed.', 'ok');
+  } }] });
+}
+var deferredInstall = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; $('#installbtn').hidden = false; });
+window.addEventListener('appinstalled', function () { $('#installbtn').hidden = true; });
+$('#installbtn').addEventListener('click', async function () { if (!deferredInstall) return; deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) { /* dismissed */ } deferredInstall = null; $('#installbtn').hidden = true; });
+$('#changepw').addEventListener('click', function () { $('#nav').classList.remove('open'); changePasswordDialog(); });
+
+/* ============================ NAVIGATION ============================ */
+var NAV = [
+  { id: 'dashboard', label: 'Dashboard', show: function () { return true; } },
+  { id: 'register', label: 'Exhibit register', show: function () { return true; } },
+  { id: 'cases', label: 'Cases', show: function () { return true; } },
+  { id: 'intake', label: 'Log new exhibit', show: function () { return S.can['exhibit.intake']; } },
+  { id: 'lab', label: 'Laboratory', show: function () { return true; } },
+  { id: 'review', label: 'Supervisor review', show: function () { return S.can['review.do']; } },
+  { id: 'stats', label: 'Statistics', show: function () { return S.can['stats.read']; } },
+  { id: 'reports', label: 'Reports and exports', show: function () { return S.can['report.make'] || S.can['audit.read']; } },
+  { id: 'audit', label: 'Audit and integrity', show: function () { return S.can['audit.read']; } },
+  { id: 'admin', label: 'Administration', show: function () { return S.can['admin']; } }
+];
+function buildNav() {
+  var list = $('#navlist'); list.innerHTML = '';
+  NAV.filter(function (n) { return n.show(); }).forEach(function (n) {
+    list.appendChild(h('button', { 'data-nav': n.id, onclick: function () { go(n.id); $('#nav').classList.remove('open'); } }, n.label));
+  });
+}
+function markNav(id, badge) {
+  document.querySelectorAll('#navlist button').forEach(function (b) {
+    if (b.dataset.nav === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  var n = NAV.filter(function (x) { return x.id === id; })[0];
+  $('#topbar-title').textContent = n ? n.label : 'Exhibit';
+}
+async function go(view, arg) {
+  S.view = view;
+  markNav(view === 'exhibit' ? 'register' : view === 'case' ? 'cases' : view);
+  var box = $('#view');
+  box.innerHTML = ''; box.appendChild(h('div', { class: 'loading' }, h('div', { class: 'spinner dark' }), 'Loading...'));
+  window.scrollTo(0, 0);
+  try {
+    var nodes = await VIEWS[view](arg);
+    if (S.view !== view) return;
+    box.innerHTML = '';
+    (function put(list) { [].concat(list).forEach(function (n) { if (n == null || n === false) return; if (Array.isArray(n)) return put(n); box.appendChild(n); }); })(nodes);
+    box.focus({ preventScroll: true });
+  } catch (e) {
+    if (e.handled) return;
+    box.innerHTML = '';
+    box.appendChild(h('div', { class: 'banner err' }, e.message));
+  }
+}
+$('#menubtn').addEventListener('click', function () { $('#nav').classList.toggle('open'); });
+$('#signout').addEventListener('click', function () { call('session.end').catch(function () {}); showLogin('You have signed out.'); });
+
+/* ============================ SHARED UI PIECES ============================ */
+function pageHead(title, sub, actions) {
+  return h('div', { class: 'pagehead' }, h('div', null, h('h1', null, title), sub ? h('p', null, sub) : null), actions ? h('div', { class: 'actions' }, actions) : null);
+}
+function locPill(loc) {
+  var c = ['p-store', 'p-lab', 'p-io', 'p-court', 'p-dpp', 'p-ssa'][S.cfg.locations.indexOf(loc)] || 'p-closed';
+  return h('span', { class: 'pill ' + c }, loc);
+}
+function labPill(st) {
+  var c = st === 'Not assigned' ? 'p-lab-none' : (st === 'Completed' || st === 'Report issued') ? 'p-lab-done' : 'p-lab-open';
+  return h('span', { class: 'pill ' + c }, st);
+}
+function bars(obj, order) {
+  var keys = (order || Object.keys(obj)).filter(function (k) { return obj[k]; });
+  if (!keys.length) return h('div', { class: 'muted small' }, 'Nothing to show yet.');
+  var max = Math.max.apply(null, keys.map(function (k) { return obj[k]; }));
+  return h('div', { class: 'bars' }, keys.map(function (k) {
+    return h('div', { class: 'bar' }, h('div', { class: 'row' }, h('span', null, k), h('b', null, obj[k])), h('div', { class: 'track' }, h('div', { class: 'fill', style: 'width:' + Math.round(obj[k] / max * 100) + '%' })));
+  }));
+}
+function empty(msg, action) { return h('div', { class: 'empty' }, h('div', null, msg), action ? h('div', { style: 'margin-top:12px' }, action) : null); }
+function sealIcon(color) {
+  return h('div', { class: 'node', style: 'width:46px;height:46px;position:static;font-size:18px;' + (color ? 'border-color:' + color + ';color:' + color + ';background:#fff' : '') }, '\u2713');
+}
+async function getRegister(force) {
+  if (!S.register || force) S.register = await call('exhibits.list');
+  return S.register;
+}
+
+/* ---------- modals ---------- */
+var modalStack = [];
+function closeAllModals() { modalStack.slice().forEach(function (m) { m.close(); }); }
+function openModal(opts) {
+  var errBox = h('div', { class: 'banner err', hidden: true, role: 'alert' });
+  var buttons = [];
+  var scrim = h('div', { class: 'scrim' });
+  var api = {
+    el: scrim,
+    close: function () { scrim.remove(); modalStack = modalStack.filter(function (m) { return m !== api; }); if (api.prev && api.prev.focus) api.prev.focus(); },
+    error: function (msg) { errBox.hidden = !msg; errBox.textContent = msg || ''; if (msg) errBox.scrollIntoView({ block: 'nearest' }); }
+  };
+  api.prev = document.activeElement;
+  var footer = h('footer', null, (opts.actions || []).map(function (a) {
+    var b = h('button', {
+      class: 'btn ' + (a.kind || ''), type: 'button',
+      onclick: async function () {
+        api.error('');
+        if (a.onClick) {
+          buttons.forEach(function (x) { x.disabled = true; });
+          var old = b.textContent; b.textContent = 'Working...';
+          try { var r = await a.onClick(api); if (r !== false) api.close(); }
+          catch (e) { if (!e.handled) api.error(e.message); }
+          b.textContent = old; buttons.forEach(function (x) { x.disabled = false; });
+        } else api.close();
+      }
+    }, a.label);
+    buttons.push(b); return b;
+  }));
+  var dlg = h('div', { class: 'dialog' + (opts.wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': opts.title },
+    h('header', null, h('h2', null, opts.title), h('button', { class: 'x', type: 'button', 'aria-label': 'Close', onclick: api.close }, '\u00d7')),
+    h('div', { class: 'body' }, errBox, opts.body), footer);
+  scrim.appendChild(dlg);
+  scrim.addEventListener('keydown', function (e) { if (e.key === 'Escape') api.close(); });
+  $('#modal-root').appendChild(scrim); modalStack.push(api);
+  var first = dlg.querySelector('input,select,textarea,button.btn'); if (first) first.focus();
+  return api;
+}
+function confirmBox(title, msg, okLabel) {
+  return new Promise(function (resolve) {
+    var done = false;
+    var m = openModal({ title: title, body: h('p', { style: 'margin:0' }, msg), actions: [
+      { label: 'Cancel', onClick: function () { done = true; resolve(false); } },
+      { label: okLabel || 'Confirm', kind: 'primary', onClick: function () { done = true; resolve(true); } }] });
+    m.el.addEventListener('click', function (e) { if (e.target === m.el && !done) { done = true; resolve(false); m.close(); } });
+  });
+}
+
+/* ---------- form fields ---------- */
+var OPT = {
+  PowerState: ['On', 'Off', 'Unknown'],
+  Isolation: ['Faraday bag', 'Airplane mode', 'Powered off', 'Not isolated', 'Not applicable'],
+  PasscodeStatus: ['None', 'Provided', 'Not provided', 'Unknown', 'Not applicable']
+};
+var FD = {
+  ExhibitNo: { label: 'Exhibit number', req: 1, upper: 1, hint: function () { return (S.nextExhibitNo ? 'Next in the sequence: ' + S.nextExhibitNo + '. ' : '') + 'Format: running count / year, for example ' + S.cfg.exhibitNoExample + '.'; } },
+  CaseRef: { label: 'Case reference', req: 1, upper: 1, hint: function () { return 'Format: running count / month / year, for example ' + S.cfg.caseRefExample + '. Choose an existing case to add another exhibit to it.'; } },
+  Quantity: { label: 'Amount', req: 1, hint: function () { return 'How many items under this exhibit number.'; } },
+  InvestigatorUnit: { label: 'Investigator\u2019s section, station or unit' },
+  DiaryRefIn: { label: 'Diary reference (in)' },
+  TMNo: { label: 'Telephone message (TM) number', upper: 1 },
+  HDD1: { label: 'Hard drive 1', hint: function () { return 'Make, size and serial number.'; } }, HDD2: { label: 'Hard drive 2' },
+  MemoryCardSize: { label: 'Memory card size', hint: function () { return 'For example 32GB.'; } },
+  PropertyOf: { label: 'Property of' },
+  Category: { label: 'Category', req: 1, type: 'select', options: function () { return S.cfg.categories; } },
+  Offence: { label: 'Offence or nature of matter', req: 1 },
+  InvestigatingOfficer: { label: 'Investigating officer', req: 1, type: 'person' },
+  Description: { label: 'Description', req: 1, wide: 1, hint: function () { return 'What the item is, in plain words.'; } },
+  Make: { label: 'Make' }, Model: { label: 'Model' }, Serial: { label: 'Serial number', upper: 1 },
+  IMEI1: { label: 'IMEI 1', hint: function () { return '15 digits. Dial *#06# on the device.'; } }, IMEI2: { label: 'IMEI 2' }, Colour: { label: 'Colour' },
+  SeizedFrom: { label: 'Seized from', req: 1, hint: function () { return 'Person, premises or system the item was taken from.'; } },
+  SeizedPlace: { label: 'Place seized' },
+  SeizedAt: { label: 'Date and time seized', req: 1, type: 'datetime' },
+  SeizingOfficer: { label: 'Seizing officer', req: 1, type: 'person' },
+  ReceivedFrom: { label: 'Received from', req: 1, type: 'person' },
+  ReceivedAt: { label: 'Date and time received', req: 1, type: 'datetime' },
+  ConditionIn: { label: 'Condition at receipt', req: 1, type: 'textarea', wide: 1, hint: function () { return 'Damage, screen state, missing parts, battery, anything visible.'; } },
+  PowerState: { label: 'Power state at seizure', req: 1, type: 'select', options: function () { return OPT.PowerState; } },
+  Isolation: { label: 'Network isolation', req: 1, type: 'select', options: function () { return OPT.Isolation; } },
+  PasscodeStatus: { label: 'Passcode status', req: 1, type: 'select', options: function () { return OPT.PasscodeStatus; } },
+  SealNo: { label: 'Seal number', upper: 1 }, TagNo: { label: 'Tag or bag number', upper: 1 }, StorageBay: { label: 'Storage bay or shelf' },
+  Notes: { label: 'Notes', type: 'textarea', wide: 1 }
+};
+var FX = {
+  AcquisitionTool: { label: 'Acquisition tool and version' }, AcquisitionMethod: { label: 'Acquisition method' },
+  HashAlgorithm: { label: 'Hash algorithm', type: 'select', options: function () { return [''].concat(S.cfg.hashAlgos); } },
+  SourceHash: { label: 'Source hash value', mono: 1 }, ImageHash: { label: 'Image hash value', mono: 1 },
+  ImageFileName: { label: 'Image file name' }, ImageStorage: { label: 'Where the image is stored' },
+  Platform: { label: 'Platform or service (digital and cloud evidence)' }, AccountId: { label: 'Account identifier' },
+  LegalAuthority: { label: 'Legal authority (warrant or production order)' },
+  CollectedAt: { label: 'Date and time collected', type: 'datetime' }, CollectionMethod: { label: 'Collection method' },
+  DataLocation: { label: 'Where the data is held' }, ExaminerNotes: { label: 'Technical notes', type: 'textarea', wide: 1 }
+};
+var GROUPS = [
+  ['Identification', ['ExhibitNo', 'CaseRef', 'Category', 'Quantity', 'Offence', 'InvestigatingOfficer', 'InvestigatorUnit', 'DiaryRefIn', 'TMNo']],
+  ['Item', ['Description', 'Make', 'Model', 'Serial', 'Colour', 'IMEI1', 'IMEI2', 'HDD1', 'HDD2', 'MemoryCardSize', 'PropertyOf']],
+  ['Seizure and receipt', ['SeizedFrom', 'SeizedPlace', 'SeizedAt', 'SeizingOfficer', 'ReceivedFrom', 'ReceivedAt']],
+  ['Condition and handling', ['ConditionIn', 'PowerState', 'Isolation', 'PasscodeStatus', 'SealNo', 'TagNo', 'StorageBay', 'Notes']]
+];
+
+function fieldEl(name, def, val, mode) {
+  var id = 'f_' + name + '_' + Math.random().toString(36).slice(2, 6);
+  var asText = (mode === 'amend' && def.type === 'person');
+  var ctl;
+  if (def.type === 'person' && !asText) {
+    var v = val || {};
+    ctl = h('div', { class: 'person', 'data-person': name, role: 'group', 'aria-label': def.label },
+      h('input', { type: 'text', 'data-part': 'name', placeholder: 'Full name', value: v.name || '', 'aria-label': def.label + ' name' }),
+      h('input', { type: 'text', 'data-part': 'rank', placeholder: 'Rank', value: v.rank || '', 'aria-label': def.label + ' rank' }),
+      h('input', { type: 'text', 'data-part': 'regNo', placeholder: 'Reg. no.', value: v.regNo || '', 'aria-label': def.label + ' registration number' }));
+  } else if (def.type === 'select') {
+    ctl = h('select', { id: id, 'data-name': name }, h('option', { value: '' }, def.optional === false ? '' : 'Select...'), def.options().map(function (o) { return h('option', { value: o }, o || 'Not stated'); }));
+    ctl.value = val || '';
+  } else if (def.type === 'textarea') {
+    ctl = h('textarea', { id: id, 'data-name': name }); ctl.value = val || '';
+  } else if (def.type === 'datetime') {
+    ctl = h('input', { id: id, type: 'datetime-local', 'data-name': name, max: nowLocal(), value: val || '' });
+  } else {
+    ctl = h('input', { id: id, type: 'text', 'data-name': name, value: val || '', autocomplete: 'off', spellcheck: 'false', class: def.mono ? 'mono' : '' });
+    if (def.upper) ctl.addEventListener('input', function () { var p = ctl.selectionStart; ctl.value = ctl.value.toUpperCase(); ctl.setSelectionRange(p, p); });
+  }
+  var hint = def.hint ? def.hint() : '';
+  return h('div', { class: 'field' + (def.wide ? ' wide' : ''), 'data-field': name },
+    h('label', { for: def.type === 'person' && !asText ? undefined : id }, def.label, def.req ? h('span', { class: 'req', 'aria-hidden': 'true' }, ' *') : null),
+    ctl, hint ? h('span', { class: 'hint' }, hint) : null);
+}
+function collect(root) {
+  var o = {};
+  root.querySelectorAll('[data-name]').forEach(function (el) { o[el.dataset.name] = el.type === 'checkbox' ? el.checked : el.value; });
+  root.querySelectorAll('[data-sims]').forEach(function (w) { o.Sims = Array.prototype.map.call(w.querySelectorAll('[data-sim]'), function (r) { var x = {}; r.querySelectorAll('[data-sim-key]').forEach(function (i) { x[i.dataset.simKey] = i.value; }); return x; }); });
+  root.querySelectorAll('[data-person]').forEach(function (g) { var v = {}; g.querySelectorAll('[data-part]').forEach(function (i) { v[i.dataset.part] = i.value; }); o[g.dataset.person] = v; });
+  return o;
+}
+function simsBlock(initial) {
+  var wrap = h('div', { 'data-sims': '1' }), list = h('div', { style: 'display:flex;flex-direction:column;gap:10px' });
+  var add = h('button', { class: 'btn sm', type: 'button' }, 'Add SIM card');
+  function upd() { add.disabled = list.children.length >= 4; add.textContent = list.children.length >= 4 ? 'Maximum of 4 SIM cards' : 'Add SIM card'; }
+  function simF(k, val, hint) {
+    return h('div', { class: 'field' }, h('label', null, k === 'Provider' ? 'Service provider' : k), h('input', { type: 'text', 'data-sim-key': k, value: val || '', class: k === 'Provider' ? '' : 'mono', autocomplete: 'off' }), h('span', { class: 'hint' }, hint));
+  }
+  function row(v) {
+    v = v || {};
+    var r = h('div', { class: 'sim', 'data-sim': '1' }, h('div', { class: 'grid' }, simF('ICCID', v.ICCID, '18 to 22 digits'), simF('IMSI', v.IMSI, '14 or 15 digits'), simF('Provider', v.Provider, 'For example Digicel or bmobile')),
+      h('button', { class: 'btn sm', type: 'button', style: 'margin-top:8px', onclick: function () { r.remove(); upd(); } }, 'Remove this SIM'));
+    list.appendChild(r); upd();
+  }
+  add.addEventListener('click', function () { row(); });
+  (initial || []).forEach(row);
+  wrap.appendChild(list); wrap.appendChild(h('div', { style: 'margin-top:10px' }, add)); upd();
+  return wrap;
+}
+function normSims(a) {
+  return (a || []).map(function (s) { return { ICCID: String(s.ICCID || '').replace(/[\s-]/g, ''), IMSI: String(s.IMSI || '').replace(/[\s-]/g, ''), Provider: String(s.Provider || '').trim() }; })
+    .filter(function (s) { return s.ICCID || s.IMSI || s.Provider; });
+}
+function clearInvalid(root) { root.querySelectorAll('.invalid').forEach(function (e) { e.classList.remove('invalid'); }); }
+function markInvalid(root, name) {
+  var f = root.querySelector('[data-field="' + name + '"]');
+  if (!f) return;
+  var c = f.querySelector('input,select,textarea'); if (c) { c.classList.add('invalid'); c.focus(); }
+}
+function checkRecord(root, rec, names, includeNo) {
+  clearInvalid(root);
+  for (var i = 0; i < names.length; i++) {
+    var n = names[i], d = FD[n], v = rec[n];
+    if (d.req) {
+      var empty = d.type === 'person' ? !(v && String(v.name || '').trim()) : !String(v || '').trim();
+      if (empty) { markInvalid(root, n); throw new Error(d.label + ' is required.'); }
+    }
+  }
+  function pat(name, pattern, label, ex) {
+    var v = String(rec[name] || '').trim().toUpperCase(), re;
+    try { re = new RegExp(pattern); } catch (e) { return; }
+    if (v && !re.test(v)) { markInvalid(root, name); throw new Error(label + ' does not match the required format (for example ' + ex + ').'); }
+  }
+  if (includeNo) pat('ExhibitNo', S.cfg.exhibitNoPattern, 'Exhibit number', S.cfg.exhibitNoExample);
+  if (names.indexOf('CaseRef') >= 0) pat('CaseRef', S.cfg.caseRefPattern, 'Case reference', S.cfg.caseRefExample);
+}
+function dlList(pairs) {
+  var dl = h('dl', { class: 'facts' });
+  pairs.forEach(function (p) { if (p[1] === '' || p[1] == null) return; dl.appendChild(h('dt', null, p[0])); dl.appendChild(h('dd', null, p[1])); });
+  return dl;
+}
+
+/* ============================ VIEWS ============================ */
+var VIEWS = {};
+
+/* ---------- Dashboard ---------- */
+VIEWS.dashboard = async function () {
+  var d = await call('dashboard.get');
+  var nodes = [pageHead('Dashboard', 'A live picture of every exhibit in the unit\u2019s custody.')];
+  var L = d.byLoc, LC = S.cfg.locations, closed = (L[LC[6]] || 0) + (L[LC[7]] || 0);
+  function kpi(n, label, filter) { return h('button', { class: 'kpi', onclick: function () { S.regFilter = filter; go('register'); } }, h('b', null, n), h('span', null, label)); }
+  nodes.push(h('div', { class: 'kpis' },
+    kpi(d.total, 'Exhibits registered', { status: '' }),
+    kpi(L[LC[0]] || 0, 'In the ECU store', { loc: LC[0] }),
+    kpi(L[LC[1]] || 0, 'In the forensics lab', { loc: LC[1] }),
+    kpi(L[LC[2]] || 0, 'With investigating officers', { loc: LC[2] }),
+    kpi((L[LC[3]] || 0) + (L[LC[4]] || 0) + (L[LC[5]] || 0), 'At court, DPP or SSA', { outside: true }),
+    kpi(closed, 'Returned or disposed', { status: 'Closed' })));
+  var attention = [];
+  if (d.pendingReview) attention.push(h('div', { class: 'banner warn', style: 'margin-bottom:8px' }, d.pendingReview + ' sensitive entries are waiting for your review. ', h('button', { class: 'btn sm', onclick: function () { go('review'); } }, 'Open review queue')));
+  if (d.overdue.length) attention.push(h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, ['Exhibit', 'Held by', 'Days held', 'Limit'].map(function (x) { return h('th', null, x); }))),
+    h('tbody', null, d.overdue.map(function (o) { return h('tr', { class: 'click', tabindex: '0', onclick: function () { go('exhibit', o.exhibitNo); } }, h('td', { class: 'mono' }, o.exhibitNo), h('td', null, o.where + ': ' + o.holder), h('td', null, h('b', null, o.days)), h('td', null, o.limit + ' days')); })))));
+  if (d.legacyUnverified) attention.push(h('div', { class: 'banner warn', style: 'margin-bottom:8px' }, d.legacyUnverified + ' imported ' + (d.legacyUnverified === 1 ? 'exhibit still needs its' : 'exhibits still need their') + ' location confirmed. ', h('button', { class: 'btn sm', onclick: function () { S.regFilter = { legacy: true, status: '' }; go('register'); } }, 'Show them')));
+  if (!attention.length) attention.push(h('div', { class: 'muted' }, 'Nothing needs attention. No exhibits are overdue and no reviews are waiting.'));
+  nodes.push(h('div', { class: 'panel' }, h('h2', null, 'Needs attention'), attention));
+  nodes.push(h('div', { class: 'cols', style: 'margin-top:16px' },
+    h('div', { class: 'panel' }, h('h2', null, 'Where the exhibits are'), bars(L, S.cfg.locations)),
+    h('div', { class: 'panel' }, h('h2', null, 'Examination status'), bars(d.lab, ['Not assigned', 'Assigned', 'In progress', 'On hold', 'Completed', 'Report issued'])),
+    h('div', { class: 'panel' }, h('h2', null, 'Examiner workload (open examinations)'), bars(d.workload)),
+    h('div', { class: 'panel' }, h('h2', null, 'By category'), bars(d.byCat))));
+  var recent = d.recent.length ? h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, ['Entry', 'Recorded', 'Exhibit', 'By', 'What happened'].map(function (x) { return h('th', null, x); }))),
+    h('tbody', null, d.recent.map(function (e) { return h('tr', Object.assign({}, e.exhibitNo !== '-' ? { class: 'click', tabindex: '0', onclick: function () { go('exhibit', e.exhibitNo); } } : {}), h('td', { class: 'mono' }, '#' + e.seq), h('td', null, fmtT(e.at)), h('td', { class: 'mono' }, e.exhibitNo === '-' ? '' : e.exhibitNo), h('td', null, e.actor), h('td', null, e.summary)); })))) : empty('No activity recorded yet.');
+  nodes.push(h('div', { class: 'panel' }, h('h2', null, 'Recent activity'), recent));
+  return nodes;
+};
+
+/* ---------- Register and search ---------- */
+function globRe(t) {
+  return new RegExp(String(t).replace(/[.+^${}()|[\]\\\/-]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.'), 'i');
+}
+function parseQuery(q) {
+  var terms = [], re = /"([^"]+)"|(\S+)/g, m;
+  while ((m = re.exec(q || ''))) { var t = (m[1] || m[2] || '').trim(); if (t) terms.push(globRe(t)); }
+  return terms;
+}
+var SCOPES = [['', 'Search everything'], ['n', 'Numbers and references'], ['d', 'Device and SIM details'], ['p', 'People and places'], ['o', 'Offence and notes'], ['l', 'Lab, forensic and hashes']];
+var HIDE_MATCH = /^(Exhibit no\.|Case|Category|Description|Location|Holder|Make|Model):/;
+
+VIEWS.register = async function () {
+  var rows = await getRegister(true);
+  rows.forEach(function (r) { if (!r._L) r._L = (r.Search || '').split('\n').filter(Boolean).map(function (l) { return { g: l.charAt(0), t: l.slice(2) }; }); });
+  var F = Object.assign({ q: '', scope: '', loc: '', lab: '', cat: '', status: 'Active', examiner: '', dateField: 'ReceivedAt', from: '', to: '' }, S.regFilter || {}); S.regFilter = null;
+  var page = 0, PS = 40, timer = null;
+  function field(label, ctl) { return h('div', { class: 'field' }, h('label', null, label), ctl); }
+  function select(key, any, opts) {
+    var el = h('select', { 'aria-label': any }, h('option', { value: '' }, any), opts.map(function (o) { return h('option', { value: o[0] }, o[1]); }));
+    el.value = F[key]; el.addEventListener('change', function () { F[key] = el.value; page = 0; draw(); }); return el;
+  }
+  var q = h('input', { type: 'search', placeholder: 'Type anything: IMEI, serial, SIM number, name, TM number, hash, offence...', value: F.q, 'aria-label': 'Search', autocomplete: 'off' });
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { F.q = q.value; page = 0; draw(); }, 150); });
+  var scope = select('scope', SCOPES[0][1], SCOPES.slice(1));
+  var status = h('select', { 'aria-label': 'Status' }, h('option', { value: 'Active' }, 'Active exhibits'), h('option', { value: 'Closed' }, 'Closed exhibits'), h('option', { value: '' }, 'All exhibits'));
+  status.value = F.status; status.addEventListener('change', function () { F.status = status.value; page = 0; draw(); });
+  var cats = Array.from(new Set(rows.map(function (r) { return r.Category; }))).sort().map(function (c) { return [c, c]; });
+  var examiners = Array.from(new Set(rows.map(function (r) { return r.Examiner; }).filter(Boolean))).sort().map(function (c) { return [c, c]; });
+  var dateField = h('select', { 'aria-label': 'Date to filter by' }, [['ReceivedAt', 'Date received'], ['LastMovementAt', 'Last movement'], ['AnalysisDate', 'Date of analysis']].map(function (o) { return h('option', { value: o[0] }, o[1]); }));
+  dateField.value = F.dateField; dateField.addEventListener('change', function () { F.dateField = dateField.value; page = 0; draw(); });
+  var from = h('input', { type: 'date', value: F.from, 'aria-label': 'From date' }), to = h('input', { type: 'date', value: F.to, 'aria-label': 'To date' });
+  from.addEventListener('change', function () { F.from = from.value; page = 0; draw(); }); to.addEventListener('change', function () { F.to = to.value; page = 0; draw(); });
+  var controls = {};
+  var clear = h('button', { class: 'btn', onclick: function () { S.regFilter = null; go('register'); } }, 'Clear all');
+  var body = h('div'), pager = h('div', { class: 'pager' });
+  function draw() {
+    var terms = parseQuery(F.q), inScope = function (r) { return F.scope ? r._L.filter(function (x) { return x.g === F.scope; }) : r._L; };
+    var list = rows.filter(function (r) {
+      if (F.status && r.Status !== F.status) return false;
+      if (F.loc && r.Location !== F.loc) return false;
+      if (F.outside && S.cfg.locations.slice(3, 6).indexOf(r.Location) < 0) return false;
+      if (F.legacy && r.LegacyUnverified !== 'Yes') return false;
+      if (F.lab && r.LabStatus !== F.lab) return false;
+      if (F.cat && r.Category !== F.cat) return false;
+      if (F.examiner && r.Examiner !== F.examiner) return false;
+      if (F.from || F.to) { var dv = String(r[F.dateField] || '').slice(0, 10); if (!dv || (F.from && dv < F.from) || (F.to && dv > F.to)) return false; }
+      if (!terms.length) return true;
+      var lines = inScope(r);
+      return terms.every(function (re) { return lines.some(function (x) { return re.test(x.t); }); });
+    }).sort(function (a, b) { return a.LastMovementAt < b.LastMovementAt ? 1 : -1; });
+    var slice = list.slice(page * PS, page * PS + PS);
+    body.innerHTML = ''; pager.innerHTML = '';
+    if (!list.length) { body.appendChild(empty(rows.length ? 'No exhibits match your search and filters. Try fewer words, a wildcard such as 4901*, or Clear all.' : 'No exhibits have been registered yet.', S.can['exhibit.intake'] && !rows.length ? h('button', { class: 'btn primary', onclick: function () { go('intake'); } }, 'Log the first exhibit') : null)); return; }
+    body.appendChild(h('div', { class: 'tablewrap' }, h('table', null,
+      h('thead', null, h('tr', null, ['Exhibit', 'Item', 'Case', 'Location', 'Holder', 'Examination', 'Received', 'Last movement'].map(function (x) { return h('th', null, x); }))),
+      h('tbody', null, slice.map(function (r) {
+        var why = terms.length ? inScope(r).filter(function (x) { return !HIDE_MATCH.test(x.t) && terms.some(function (re) { return re.test(x.t); }); }).slice(0, 3).map(function (x) { return x.t; }) : [];
+        return h('tr', { class: 'click', tabindex: '0', onclick: function () { go('exhibit', r.ExhibitNo); }, onkeydown: function (e) { if (e.key === 'Enter') go('exhibit', r.ExhibitNo); } },
+          h('td', { class: 'mono' }, r.ExhibitNo, r.LegacyUnverified === 'Yes' ? h('span', { class: 'tag', title: 'Imported from the previous register; location not yet confirmed' }, 'Imported') : null),
+          h('td', null, h('b', null, r.Category), h('div', { class: 'muted small' }, [r.Make, r.Model].filter(Boolean).join(' ') || r.Description), why.length ? h('div', { class: 'small', style: 'color:var(--steel);margin-top:2px' }, 'Matched in ' + why.join('  |  ')) : null),
+          h('td', { class: 'mono' }, r.CaseRef), h('td', null, locPill(r.Location)), h('td', null, r.Holder), h('td', null, labPill(r.LabStatus)), h('td', null, fmtT(r.ReceivedAt)), h('td', null, fmtT(r.LastMovementAt)));
+      })))));
+    pager.appendChild(h('span', null, list.length + ' exhibit' + (list.length === 1 ? '' : 's') + ' found, showing ' + (page * PS + 1) + ' to ' + Math.min(list.length, page * PS + PS)));
+    pager.appendChild(h('div', { class: 'actions' },
+      h('button', { class: 'btn sm', disabled: page === 0, onclick: function () { page--; draw(); } }, 'Previous'),
+      h('button', { class: 'btn sm', disabled: (page + 1) * PS >= list.length, onclick: function () { page++; draw(); } }, 'Next')));
+  }
+  var tips = h('details', { class: 'small', style: 'margin-bottom:14px;color:var(--muted)' }, h('summary', { style: 'cursor:pointer' }, 'Search tips'),
+    h('ul', { style: 'margin:8px 0 0;padding-left:20px;line-height:1.7' },
+      h('li', null, 'Part of a number works on its own: the last digits of an IMEI, or part of a serial number.'),
+      h('li', null, h('b', null, '*'), ' stands for any characters and ', h('b', null, '?'), ' for exactly one. For example ', h('span', { class: 'mono' }, '15/09/*'), ' finds every case from September, ', h('span', { class: 'mono' }, '*/2026'), ' every 2026 exhibit, and ', h('span', { class: 'mono' }, '4901*7518'), ' an IMEI with unknown digits in the middle.'),
+      h('li', null, 'Several words must all match: ', h('span', { class: 'mono' }, 'digicel john'), '. Put a phrase in quotes to match it exactly as typed: ', h('span', { class: 'mono' }, '"John Doe"'), '.'),
+      h('li', null, 'Use the search area to narrow to numbers, devices and SIMs, people and places, offence and notes, or lab results and hashes.')));
+  var out = [pageHead('Exhibit register', 'Search across every detail recorded for an exhibit, or filter by status, location, examiner and date.', S.can['exhibit.intake'] ? h('button', { class: 'btn primary', onclick: function () { go('intake'); } }, 'Log new exhibit') : null),
+    h('div', { class: 'toolbar' }, h('div', { class: 'field grow' }, h('label', null, 'Search'), q), field('Search area', scope)),
+    tips,
+    h('div', { class: 'toolbar' }, field('Status', status), field('Location', select('loc', 'Any location', S.cfg.locations.map(function (l) { return [l, l]; }))),
+      field('Examination', select('lab', 'Any status', ['Not assigned', 'Assigned', 'In progress', 'On hold', 'Completed', 'Report issued'].map(function (l) { return [l, l]; }))),
+      field('Category', select('cat', 'Any category', cats)), field('Examiner', select('examiner', 'Any examiner', examiners))),
+    h('div', { class: 'toolbar' }, field('Filter dates by', dateField), field('From', from), field('To', to), clear),
+    body, pager];
+  draw(); return out;
+};
+
+/* ---------- Intake ---------- */
+VIEWS.intake = async function () {
+  if (!S.can['exhibit.intake']) throw new Error('Your role cannot log new exhibits.');
+  var regRows = await getRegister(true), yr = nowLocal().slice(0, 4), maxN = 0, prefill = S.prefill; S.prefill = null;
+  regRows.forEach(function (r) { var m = /^(\d+)\/(\d{4})$/.exec(r.ExhibitNo); if (m && m[2] === yr && Number(m[1]) > maxN) maxN = Number(m[1]); });
+  S.nextExhibitNo = (maxN + 1 < 10 ? '0' : '') + (maxN + 1) + '/' + yr;
+  var casesData = await call('cases.list'), caseMap = {}, preview = await call('numbers.next');
+  casesData.forEach(function (c) { caseMap[c.CaseRef] = c; });
+  var photos = [];
+  var root = h('div');
+  GROUPS.forEach(function (g, gi) {
+    var grid = h('div', { class: 'grid' }, g[1].map(function (n) {
+      var v = (n === 'ReceivedAt') ? nowLocal() : (n === 'Quantity') ? '1' : '';
+      if (n === 'ExhibitNo') { var d = Object.assign({}, FD[n]); }
+      return fieldEl(n, FD[n], v, 'intake');
+    }));
+    root.appendChild(h('fieldset', { class: 'sec' }, h('legend', null, g[0]), grid));
+    if (gi === 1) root.appendChild(h('fieldset', { class: 'sec' }, h('legend', null, 'SIM cards (up to 4)'), simsBlock([])));
+  });
+  var cases = Array.from(new Set(regRows.map(function (r) { return r.CaseRef; }))).sort();
+  var caseIn = root.querySelector('[data-name="CaseRef"]');
+  caseIn.setAttribute('list', 'caselist'); root.appendChild(h('datalist', { id: 'caselist' }, cases.map(function (c) { return h('option', { value: c }); })));
+  var exIn = root.querySelector('[data-name="ExhibitNo"]'); if (!prefill) exIn.value = S.nextExhibitNo;
+  var banner = null;
+  if (prefill) {
+    caseIn.value = prefill.CaseRef; root.querySelector('[data-name="Offence"]').value = prefill.Offence || ''; root.querySelector('[data-name="InvestigatorUnit"]').value = prefill.InvestigatorUnit || '';
+    var pm = /^(.*?)(?: \(Reg\. No\. (.+)\))?$/.exec(prefill.InvestigatingOfficer || '');
+    root.querySelector('[data-person="InvestigatingOfficer"] [data-part=name]').value = pm ? pm[1] : ''; root.querySelector('[data-person="InvestigatingOfficer"] [data-part=regNo]').value = pm && pm[2] ? pm[2] : '';
+    exIn.value = S.nextExhibitNo;
+    banner = h('div', { class: 'banner ok', style: 'margin-bottom:14px' }, 'Adding another exhibit to case ' + prefill.CaseRef + '. The case, offence and investigator are filled in from the case. Check them, then complete the item details.');
+  }
+  /* ---- case and exhibit numbers: issued by the system ---- */
+  var caseMode = prefill ? 'existing' : 'new';
+  var autoBox = S.cfg.allowManual ? h('input', { type: 'checkbox', id: 'autonum' }) : null;
+  var radioNew = h('input', { type: 'radio', name: 'casemode', id: 'cm_new', value: 'new' }), radioEx = h('input', { type: 'radio', name: 'casemode', id: 'cm_ex', value: 'existing' });
+  var pick = h('input', { type: 'text', id: 'casepick', list: 'casepicklist', placeholder: 'Type or choose a case number', autocomplete: 'off', class: 'mono' });
+  var pickInfo = h('div', { class: 'hint small muted', style: 'margin-top:4px' });
+  var pickList = h('datalist', { id: 'casepicklist' }, casesData.map(function (c) { return h('option', { value: c.CaseRef, label: [c.Offence, c.InvestigatingOfficer, c.ExhibitCount + ' exhibit' + (c.ExhibitCount === 1 ? '' : 's')].filter(Boolean).join(', ') }); }));
+  var newBlock = h('div', { class: 'small', style: 'margin:4px 0 0 26px;color:var(--muted)' }, 'The next case number is issued when you save. It is expected to be ', h('b', { class: 'mono', style: 'color:var(--text)' }, preview.caseNo), '.');
+  var exBlock = h('div', { class: 'small', style: 'margin-top:12px' }, h('b', null, 'Exhibit number: '), 'issued automatically when you save. It is expected to be ', h('b', { class: 'mono' }, preview.exhibitNo), '.');
+  var existBlock = h('div', { style: 'margin:6px 0 0 26px;max-width:460px' }, pick, pickInfo, pickList);
+  var autoPart = h('div', null,
+    h('div', null, h('label', { class: 'check' }, radioNew, h('span', null, h('b', null, 'New case'), ' (first exhibit in this case)'))), newBlock,
+    h('div', { style: 'margin-top:10px' }, h('label', { class: 'check' }, radioEx, h('span', null, h('b', null, 'Existing case'), ' (add this exhibit to a case that is already open)'))), existBlock, exBlock);
+  var exField = root.querySelector('[data-field="ExhibitNo"]'), caseField = root.querySelector('[data-field="CaseRef"]');
+  var numPanel = h('fieldset', { class: 'sec' }, h('legend', null, 'Case and exhibit numbers'),
+    autoBox ? h('div', { style: 'margin-bottom:12px' }, h('label', { class: 'check' }, autoBox, h('span', null, 'Assign the numbers automatically'), ), h('div', { class: 'hint small muted', style: 'margin-left:26px' }, 'Untick to type the numbers yourself. Allowed only while manual numbers are switched on in Settings.')) : null, autoPart);
+  root.insertBefore(numPanel, root.firstChild);
+  function isAuto() { return !autoBox || autoBox.checked; }
+  function applyMode() {
+    var auto = isAuto();
+    autoPart.hidden = !auto; exField.hidden = auto; caseField.hidden = auto;
+    radioNew.checked = caseMode === 'new'; radioEx.checked = caseMode === 'existing';
+    newBlock.hidden = caseMode !== 'new'; existBlock.hidden = caseMode !== 'existing';
+  }
+  function fillFrom(c) {
+    var set = function (name, v) { var el = root.querySelector('[data-name="' + name + '"]'); if (el && !el.value && v) el.value = v; };
+    set('Offence', c.Offence); set('InvestigatorUnit', c.InvestigatorUnit);
+    var pm = /^(.*?)(?: \(Reg\. No\. (.+)\))?$/.exec(c.InvestigatingOfficer || ''), nameEl = root.querySelector('[data-person="InvestigatingOfficer"] [data-part=name]'), regEl = root.querySelector('[data-person="InvestigatingOfficer"] [data-part=regNo]');
+    if (pm && !nameEl.value) { nameEl.value = pm[1]; if (pm[2] && !regEl.value) regEl.value = pm[2]; }
+  }
+  function showPick() {
+    var c = caseMap[pick.value.trim().toUpperCase()];
+    pickInfo.textContent = !pick.value.trim() ? '' : c ? [c.Offence, c.InvestigatingOfficer, c.ExhibitCount + ' exhibit' + (c.ExhibitCount === 1 ? '' : 's') + ' so far'].filter(Boolean).join('  |  ') : 'No case has this number. Choose one from the list, or select New case.';
+    if (c) fillFrom(c);
+  }
+  pick.addEventListener('input', showPick); pick.addEventListener('change', showPick);
+  radioNew.addEventListener('change', function () { caseMode = 'new'; applyMode(); }); radioEx.addEventListener('change', function () { caseMode = 'existing'; applyMode(); if (pick.focus) pick.focus(); });
+  if (autoBox) autoBox.addEventListener('change', applyMode);
+  if (prefill) { pick.value = prefill.CaseRef; showPick(); }
+  applyMode();
+  var fxGrid = h('div', { class: 'grid' }, Object.keys(FX).map(function (k) { return fieldEl('F_' + k, FX[k], '', 'intake'); }));
+  root.appendChild(h('details', { class: 'sec' }, h('summary', null, 'Forensic and digital evidence details (optional)'), h('div', null,
+    h('p', { class: 'muted small', style: 'margin-top:0' }, 'Complete these for forensic images, extractions, and digital or cloud evidence. Hash values are checked for the right length.'), fxGrid)));
+  var thumbs = h('div', { class: 'photos', style: 'margin-top:12px' });
+  var fileIn = h('input', { type: 'file', accept: 'image/*', multiple: true, 'aria-label': 'Choose photographs' });
+  fileIn.addEventListener('change', function () { Array.from(fileIn.files).forEach(function (f) { photos.push(f); }); fileIn.value = ''; drawThumbs(); });
+  function drawThumbs() {
+    thumbs.innerHTML = '';
+    photos.forEach(function (f, i) {
+      thumbs.appendChild(h('div', { class: 'photo', style: 'cursor:default' }, h('div', { class: 'ph' }, h('img', { src: URL.createObjectURL(f), alt: f.name })), h('div', { class: 'cap' }, f.name, h('div', null, h('button', { class: 'btn sm', type: 'button', onclick: function () { photos.splice(i, 1); drawThumbs(); } }, 'Remove')))));
+    });
+  }
+  root.appendChild(h('details', { class: 'sec' }, h('summary', null, 'Photographs (optional)'), h('div', null,
+    h('p', { class: 'muted small', style: 'margin-top:0' }, 'Photograph the item, its seal and any damage. Each photo is stored privately and its fingerprint is written to the ledger.'), fileIn, thumbs)));
+  var err = h('div', { class: 'banner err', hidden: true, role: 'alert', style: 'margin-top:16px' });
+  var btn = h('button', { class: 'btn primary', type: 'button' }, 'Register exhibit');
+  btn.addEventListener('click', async function () {
+    err.hidden = true;
+    try {
+      var all = collect(root), rec = {}, fx = {};
+      Object.keys(all).forEach(function (k) { if (k.slice(0, 2) === 'F_') { if (all[k]) fx[k.slice(2)] = all[k]; } else rec[k] = all[k]; });
+      rec.Forensic = fx;
+      var names = [].concat.apply([], GROUPS.map(function (g) { return g[1]; })), auto = isAuto(), payload;
+      if (auto) {
+        names = names.filter(function (n) { return n !== 'ExhibitNo' && n !== 'CaseRef'; });
+        delete rec.ExhibitNo; delete rec.CaseRef;
+        if (caseMode === 'existing') {
+          var ref = pick.value.trim().toUpperCase();
+          if (!ref) { pick.classList.add('invalid'); pick.focus(); throw new Error('Choose the case this exhibit belongs to, or select New case.'); }
+          if (!caseMap[ref]) { pick.classList.add('invalid'); pick.focus(); throw new Error('No case has the number ' + ref + '. Choose one from the list, or select New case.'); }
+          rec.CaseRef = ref;
+        }
+        checkRecord(root, rec, names, false);
+        payload = { record: rec, autoNumbers: true, newCase: caseMode === 'new' };
+      } else {
+        checkRecord(root, rec, names, true);
+        payload = { record: rec };
+      }
+      btn.disabled = true; btn.textContent = 'Registering...';
+      var res = await call('exhibit.intake', payload);
+      var failed = 0;
+      for (var i = 0; i < photos.length; i++) {
+        btn.textContent = 'Uploading photo ' + (i + 1) + ' of ' + photos.length + '...';
+        try { await uploadPhoto(res.exhibitNo, photos[i], ''); } catch (e) { failed++; }
+      }
+      toast('Exhibit ' + res.exhibitNo + ' registered under case ' + res.caseRef + (res.caseOpened ? ' (new case)' : '') + (failed ? '. ' + failed + ' photo(s) failed to upload; add them from the exhibit page.' : '.'), failed ? 'err' : 'ok');
+      S.register = null; go('exhibit', res.exhibitNo);
+    } catch (e) {
+      if (e.handled) return;
+      err.textContent = e.message; err.hidden = false; err.scrollIntoView({ block: 'center' });
+      btn.disabled = false; btn.textContent = 'Register exhibit';
+    }
+  });
+  return [pageHead('Log new exhibit', 'Registering an exhibit creates the first entry in its chain of custody. Entries cannot be edited afterwards; corrections are made as amendments.'), banner, root, err,
+    h('div', { class: 'actions', style: 'margin-top:16px' }, btn, h('button', { class: 'btn', onclick: function () { go('register'); } }, 'Cancel'))];
+};
+
+function resizeImage(file) {
+  return new Promise(function (resolve, reject) {
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      var max = 1600, s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = function () { reject(new Error('Could not read ' + file.name + '.')); };
+    img.src = url;
+  });
+}
+async function uploadPhoto(exNo, file, caption) {
+  var dataUrl = await resizeImage(file);
+  return call('photo.add', { exhibitNo: exNo, dataUrl: dataUrl, caption: caption || file.name });
+}
+
+/* ---------- Exhibit detail ---------- */
+var EVT_LABEL = { INTAKE: 'Received into custody', MOVEMENT: 'Transfer', LAB_ASSIGN: 'Assigned to examiner', LAB_UPDATE: 'Examination update', LAB_RESULT: 'Examination result', AMENDMENT: 'Record amendment', PHOTO_ADD: 'Photograph added', REVIEW: 'Supervisor review', REPORT: 'Report generated', EXPORT: 'Export', ADMIN: 'Administration', SYSTEM_INIT: 'System initialised', LEGACY_IMPORT: 'Imported from previous register', CASE_OPEN: 'Case opened', INTEGRITY_CHECK: 'Integrity check', LEGACY_VERIFIED: 'Location confirmed' };
+
+function eventCard(e, idx) {
+  var p = e.payload || {}, rows = [];
+  function r(k, v) { if (v !== '' && v != null) rows.push(h('dt', null, k), h('dd', null, v)); }
+  var title = EVT_LABEL[e.type] || e.type, tags = [];
+  switch (e.type) {
+    case 'INTAKE': var c = p.record || {};
+      title = 'Received into custody';
+      r('Received from', c.ReceivedFrom); r('Seized from', c.SeizedFrom + (c.SeizedPlace ? ' at ' + c.SeizedPlace : '')); r('Seized', fmtT(c.SeizedAt)); r('Received', fmtT(c.ReceivedAt));
+      r('Seal number', c.SealNo); r('Condition', c.ConditionIn); r('Diary reference', c.DiaryRefIn); r('TM number', c.TMNo);
+      if (p.legacy) {   // records brought in from the previous register: show the earlier dates and references like normal entries
+        var LG = p.legacy, ld = function (v) { return v ? fmtT(v) : ''; };
+        r('Handed over to ECU', ld(LG.handedOver)); r('ECU personnel', LG.ecuPersonnel); r('Date out', ld(LG.dateOut)); r('Diary reference (out)', LG.diaryOut); r('TM number (out)', LG.tm);
+        r('Returned to', LG.returnedTo); r('Sent to SSA', ld(LG.sentSsa)); r('Returned from SSA', ld(LG.returnedSsa)); r('Entry log', LG.entryLog); r('Results and remarks', LG.results);
+      }
+      break;
+    case 'MOVEMENT':
+      title = p.from + '  \u2192  ' + p.to;
+      if (p.lateEntry) tags.push(h('span', { class: 'tag' }, 'Late entry'));
+      if (p.sensitive) tags.push(h('span', { class: 'tag' }, 'Sensitive'));
+      if (p.leftLabIncomplete) tags.push(h('span', { class: 'tag' }, 'Left lab before examination complete'));
+      var cp = p.counterparty || {};
+      r('Moved', fmtT(p.movementAt)); r(p.counterpartyRole, [cp.rank, cp.name].filter(Boolean).join(' ') + (cp.regNo ? ' (Reg. No. ' + cp.regNo + ')' : '') + (cp.unit ? ', ' + cp.unit : '') + (p.idVerified ? '. Identity verified.' : ''));
+      r('Seal', p.sealStatus + (p.newSealNo ? ' (new seal ' + p.newSealNo + ')' : '')); r('Reason', p.reason); r('Authority', p.authorityRef); r('Diary reference', p.diaryRef); r('TM number', p.tmNo); r('Condition', p.conditionNote); break;
+    case 'LAB_ASSIGN':
+      tags.push(h('span', { class: 'tag' }, p.priority));
+      r('Examiner', p.examiner && p.examiner.name); r('Request', p.request); r('Due', p.dueDate ? fmtT(p.dueDate) : ''); r('Previously with', p.previousExaminer); break;
+    case 'LAB_UPDATE': case 'LAB_RESULT':
+      r('Status', p.labStatus); r('Date of analysis', p.analysisDate ? fmtT(p.analysisDate) : ''); r('Note', p.note); r('Tools', p.tools); r('Extraction size', p.extractionSize); r('Report size', p.reportSize); r('Statement submitted', p.statementSubmitted); r('Method', p.methodology); r('Findings', p.findings); r('Report reference', p.reportRef); r('Outputs held at', p.outputsLocation);
+      (p.hashes || []).forEach(function (x) { r('Hash: ' + x.item, h('span', { class: 'mono' }, x.algorithm + ' ' + x.value)); }); break;
+    case 'AMENDMENT':
+      (p.changes || []).forEach(function (ch) {
+        var o = typeof ch.old === 'object' ? JSON.stringify(ch.old) : ch.old, n = typeof ch.new === 'object' ? JSON.stringify(ch.new) : ch.new;
+        r(ch.field, h('span', { class: 'diff' }, h('s', null, o || '(blank)'), ' ', h('ins', null, n || '(blank)')));
+      });
+      r('Reason', p.reason); break;
+    case 'LEGACY_IMPORT':
+      var L = p.legacy || {}, st = p.state || {}, dd = function (v) { return v ? fmtT(v) : ''; };
+      title = 'Imported from the previous register';
+      tags.push(h('span', { class: 'tag' }, 'Not independently verified'));
+      r('Received', dd(p.record && p.record.ReceivedAt)); r('Position per old register', (st.Location || '') + (st.Holder ? ' (' + st.Holder + ')' : ''));
+      r('Handed over to ECU', dd(L.handedOver)); r('ECU personnel', L.ecuPersonnel); r('Date out', dd(L.dateOut)); r('Diary reference (out)', L.diaryOut); r('TM number', L.tm);
+      r('Returned to', L.returnedTo); r('Sent to SSA', dd(L.sentSsa)); r('Returned from SSA', dd(L.returnedSsa)); r('Old entry log', L.entryLog); r('Results and remarks', L.results);
+      r('Import notes', (p.issues || []).join('. ')); r('Source', 'Batch ' + p.batchId + ', row ' + p.sourceRow);
+      r('Original row', h('details', null, h('summary', { style: 'cursor:pointer' }, 'Show the original row as it was in the old register'), h('div', { class: 'small', style: 'margin-top:6px' }, Object.keys(p.original || {}).map(function (k) { return h('div', null, h('b', null, k + ': '), p.original[k]); }))));
+      break;
+    case 'LEGACY_VERIFIED': r('Location', (p.location || '') + (p.holder ? ' (' + p.holder + ')' : '')); r('Note', p.note); break;
+    case 'PHOTO_ADD': r('File', p.fileName); r('Caption', p.caption); r('Fingerprint', h('span', { class: 'mono' }, (p.sha256 || '').slice(0, 24) + '...')); break;
+    case 'REVIEW': r('Entry reviewed', '#' + p.targetSeq); r('Outcome', p.outcome); r('Note', p.note); break;
+    case 'REPORT': r('Report', p.reportType); r('Report ID', h('span', { class: 'mono' }, p.reportId)); r('File fingerprint', h('span', { class: 'mono' }, (p.sha256 || '').slice(0, 24) + '...')); break;
+  }
+  var li = h('li', { class: (e.ok ? '' : 'bad') + (['REPORT', 'REVIEW', 'PHOTO_ADD'].indexOf(e.type) >= 0 ? ' sys' : '') },
+    h('div', { class: 'node', 'aria-hidden': 'true' }, e.ok ? String(idx) : '!'),
+    h('article', { class: 'evt' },
+      h('header', null, h('h3', null, title, tags, h('small', null, fmtT(e.at))), h('span', { class: 'sealchip' + (e.ok ? '' : ' bad'), title: 'Seal ' + e.hash }, (e.ok ? 'sealed ' : 'SEAL BROKEN ') + e.hash.slice(0, 8))),
+      h('dl', null, rows),
+      h('footer', null, h('span', null, 'Recorded by ' + e.actor.name + ' (' + (S.cfg.roleLabels[e.actor.role] || e.actor.role) + ')'), h('span', { class: 'mono' }, 'Entry #' + e.seq))));
+  return li;
+}
+
+VIEWS.exhibit = async function (exNo) {
+  var d = await call('exhibit.get', { exhibitNo: exNo });
+  var rec = d.record, events = d.events, tab = 'chain', newestFirst = false;
+  var content = h('div');
+  var broken = events.filter(function (e) { return !e.ok; }).length;
+  var closed = rec.Status === 'Closed';
+
+  function reload() { S.register = null; go('exhibit', exNo); }
+  var acts = [];
+  var legacyOpen = rec.LegacyUnverified === 'Yes';
+  if (S.can['exhibit.move'] && legacyOpen) acts.push(h('button', { class: 'btn primary', onclick: function () { verifyDialog(rec, reload); } }, 'Confirm location'));
+  if (S.can['exhibit.intake']) acts.push(h('button', { class: 'btn', onclick: function () { S.prefill = rec; go('intake'); } }, 'Add another exhibit to this case'));
+  if (S.can['exhibit.move'] && !closed) acts.push(h('button', { class: 'btn primary', onclick: function () { moveDialog(rec, reload); } }, 'Move exhibit'));
+  if (S.can['lab.assign'] && !closed) acts.push(h('button', { class: 'btn', onclick: function () { assignDialog(rec, reload); } }, rec.LabStatus === 'Not assigned' ? 'Assign to examiner' : 'Reassign examiner'));
+  if (S.can['lab.update'] && rec.LabStatus !== 'Not assigned' && !closed && (S.user.role === 'SUPERVISOR' || rec.ExaminerEmail.toLowerCase() === S.user.email.toLowerCase())) acts.push(h('button', { class: 'btn', onclick: function () { labDialog(rec, reload); } }, 'Update examination'));
+  if (S.can['photo.add'] && !closed) acts.push(h('button', { class: 'btn', onclick: function () { photoDialog(rec, reload); } }, 'Add photographs'));
+  if (S.can['exhibit.amend']) acts.push(h('button', { class: 'btn', onclick: function () { amendDialog(rec, reload); } }, 'Amend record'));
+  if (S.can['report.make']) {
+    acts.push(h('button', { class: 'btn', onclick: function (ev) { makeReport('report.coc', rec.ExhibitNo, ev.target); } }, 'Chain of custody PDF'));
+    acts.push(h('button', { class: 'btn', onclick: function (ev) { makeReport('report.lab', rec.ExhibitNo, ev.target); } }, 'Lab report PDF'));
+  }
+
+  function chainTab() {
+    var list = events.slice(); if (newestFirst) list.reverse();
+    return h('div', null,
+      h('div', { class: 'actions', style: 'margin-bottom:14px' }, h('button', { class: 'btn sm', onclick: function () { newestFirst = !newestFirst; show(); } }, newestFirst ? 'Show oldest first' : 'Show newest first'),
+        h('span', { class: 'muted small', style: 'align-self:center' }, events.length + ' entries. Each seal depends on the entry before it.')),
+      h('ol', { class: 'chain' }, list.map(function (e) { return eventCard(e, e.seq); })));
+  }
+  function recordTab() {
+    var out = [];
+    GROUPS.forEach(function (g) {
+      out.push(h('div', { class: 'panel' }, h('h2', null, g[0]), dlList(g[1].map(function (n) {
+        var v = rec[n]; if (FD[n].type === 'datetime') v = fmtT(v); return [FD[n].label, v];
+      }))));
+    });
+    out.push(h('div', { class: 'panel' }, h('h2', null, 'SIM cards'), (rec.Sims && rec.Sims.length) ? dlList(rec.Sims.map(function (sm, i) { return ['SIM ' + (i + 1), [sm.ICCID && 'ICCID ' + sm.ICCID, sm.IMSI && 'IMSI ' + sm.IMSI, sm.Provider].filter(Boolean).join(', ')]; })) : h('div', { class: 'muted' }, 'None recorded.')));
+    var fx = rec.Forensic || {}, fxKeys = Object.keys(fx);
+    out.push(h('div', { class: 'panel' }, h('h2', null, 'Forensic and digital evidence details'), fxKeys.length ? dlList(fxKeys.map(function (k) { return [FX[k] ? FX[k].label : k, FX[k] && FX[k].type === 'datetime' ? fmtT(fx[k]) : fx[k]]; })) : h('div', { class: 'muted' }, 'None recorded.')));
+    return h('div', null, out);
+  }
+  function labTab() {
+    var le = events.filter(function (e) { return /^LAB_/.test(e.type); });
+    return h('div', null, h('div', { class: 'panel' }, h('h2', null, 'Examination'), dlList([['Status', rec.LabStatus], ['Examiner', rec.Examiner], ['Assigned', fmtT(rec.LabAssignedAt)], ['Completed', rec.LabCompletedAt ? fmtT(rec.LabCompletedAt) : '']])),
+      le.length ? h('ol', { class: 'chain', style: 'margin-top:16px' }, le.map(function (e) { return eventCard(e, e.seq); })) : h('div', { style: 'margin-top:16px' }, empty('This exhibit has not been assigned for examination.')));
+  }
+  function photosTab() {
+    var pe = events.filter(function (e) { return e.type === 'PHOTO_ADD'; });
+    if (!pe.length) return empty('No photographs attached.');
+    var grid = h('div', { class: 'photos' });
+    pe.forEach(function (e) {
+      var ph = h('div', { class: 'ph' }, 'Loading...');
+      var btn = h('button', { class: 'photo', onclick: function () { if (btn.dataset.src) showImage(btn.dataset.src, e.payload.caption); } }, ph, h('div', { class: 'cap' }, e.payload.caption || e.payload.fileName, h('div', { class: 'muted' }, fmtT(e.at))));
+      grid.appendChild(btn);
+      call('photo.get', { exhibitNo: rec.ExhibitNo, fileId: e.payload.fileId }).then(function (r) { ph.innerHTML = ''; ph.appendChild(h('img', { src: r.dataUrl, alt: e.payload.caption || 'Exhibit photograph' })); btn.dataset.src = r.dataUrl; }).catch(function (x) { ph.textContent = x.handled ? '' : 'Unavailable'; });
+    });
+    return grid;
+  }
+  function showImage(src, cap) { openModal({ title: cap || 'Photograph', wide: true, body: h('img', { src: src, alt: cap || '', style: 'max-width:100%;border-radius:8px' }), actions: [{ label: 'Close' }] }); }
+  var TABS = [['chain', 'Chain of custody', chainTab], ['record', 'Record', recordTab], ['lab', 'Laboratory', labTab], ['photos', 'Photographs (' + rec.PhotoCount + ')', photosTab]];
+  var tabbar = h('div', { class: 'tabs', role: 'tablist' });
+  function show() {
+    tabbar.innerHTML = '';
+    TABS.forEach(function (t) { tabbar.appendChild(h('button', { role: 'tab', 'aria-selected': String(tab === t[0]), onclick: function () { tab = t[0]; show(); } }, t[1])); });
+    content.innerHTML = ''; content.appendChild(TABS.filter(function (t) { return t[0] === tab; })[0][2]());
+  }
+  show();
+  var head = h('div', null,
+    h('button', { class: 'btn sm', onclick: function () { go('register'); }, style: 'margin-bottom:12px' }, 'Back to register'),
+    h('div', { class: 'pagehead', style: 'margin-bottom:12px' }, h('div', null, h('h1', { class: 'mono' }, rec.ExhibitNo),
+      h('p', null, rec.Category + ': ' + rec.Description + '. Case ' + rec.CaseRef + '.')), h('div', { class: 'actions' }, acts)));
+  var strip = h('div', { class: 'panel' }, dlList([['Location', locPill(rec.Location)], ['Current holder', rec.Holder], ['Last movement', fmtT(rec.LastMovementAt)], ['Seal number', rec.SealNo || 'None recorded'], ['Examination', labPill(rec.LabStatus)], ['Examiner', rec.Examiner]]));
+  var sibs = (await getRegister(false)).filter(function (r) { return r.CaseRef === rec.CaseRef && r.ExhibitNo !== rec.ExhibitNo; });
+  var siblings = sibs.length ? h('div', { class: 'panel', style: 'margin-top:12px;padding:14px 18px' }, h('b', null, 'Other exhibits in case ' + rec.CaseRef + ': '),
+    sibs.map(function (r) { return h('a', { href: '#', class: 'mono', style: 'margin-right:14px', onclick: function (e) { e.preventDefault(); go('exhibit', r.ExhibitNo); } }, r.ExhibitNo); }), h('a', { href: '#', style: 'margin-left:6px', onclick: function (e) { e.preventDefault(); go('case', rec.CaseRef); } }, 'View case')) : null;
+  var warn = [];
+  if (broken) warn.push(h('div', { class: 'banner bad', style: 'margin-bottom:14px' }, h('b', null, 'Integrity alert. '), broken + ' ledger ' + (broken === 1 ? 'entry for this exhibit does' : 'entries for this exhibit do') + ' not verify. Do not rely on this record. Notify the unit head and the system administrator.'));
+  if (legacyOpen) warn.push(h('div', { class: 'banner warn', style: 'margin-bottom:14px' }, h('b', null, 'Imported record. '), 'This exhibit came from the unit\u2019s previous register. Its position (' + rec.Location + ') and its history before the import were copied from that register and have not been verified. The Exhibit Control Officer should confirm where it physically is' + (S.can['exhibit.move'] ? ' using Confirm location, or by recording a movement.' : '.')));
+  if (closed) warn.push(h('div', { class: 'banner warn', style: 'margin-bottom:14px' }, 'This exhibit is closed (' + rec.Location + '). No further movements can be recorded; amendments and reports are still available.'));
+  return [head, warn, strip, siblings, tabbar, content];
+};
+
+async function makeReport(action, exNo, btn) {
+  var old = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing PDF...';
+  try { var r = await call(action, { exhibitNo: exNo }); download(r.data, r.name, r.mime); toast('Report ' + r.reportId + ' downloaded.', 'ok'); }
+  catch (e) { if (!e.handled) toast(e.message, 'err'); }
+  btn.disabled = false; btn.textContent = old;
+}
+
+/* ---------- Dialogs ---------- */
+function sel(opts, val, attrs) { var s = h('select', attrs, opts.map(function (o) { return h('option', { value: o }, o); })); if (val) s.value = val; return s; }
+function fld(label, ctl, hint, req) { return h('div', { class: 'field' }, h('label', null, label, req ? h('span', { class: 'req' }, ' *') : null), ctl, hint ? h('span', { class: 'hint' }, hint) : null); }
+
+function verifyDialog(rec, done) {
+  var note = h('textarea', { 'data-name': 'note', placeholder: 'e.g. Checked on the ECU shelf, seal number noted' });
+  openModal({ title: 'Confirm location of ' + rec.ExhibitNo, body: h('div', { style: 'display:flex;flex-direction:column;gap:14px' },
+    h('div', { class: 'banner', style: 'background:var(--steel-soft);border-color:#b9d1ee' }, 'The old register places this exhibit at ', h('b', null, rec.Location), ' with ', h('b', null, rec.Holder), '. Confirm only if you have checked. If it is somewhere else, cancel and record a movement instead.'),
+    fld('How did you confirm it, and where is it?', note, 'At least 5 characters.', true)),
+    actions: [{ label: 'Cancel' }, { label: 'Confirm location', kind: 'primary', onClick: async function () { await call('exhibit.verifyLegacy', { exhibitNo: rec.ExhibitNo, note: note.value }); toast('Location confirmed.', 'ok'); done(); } }] });
+}
+
+function moveDialog(rec, done) {
+  var toSel = h('select', { 'data-name': 'to' }, S.cfg.locations.map(function (l) { return h('option', { value: l }, l); }));
+  var party = h('div', { class: 'person', 'data-person': 'counterparty' },
+    h('input', { type: 'text', 'data-part': 'name', placeholder: 'Full name', 'aria-label': 'Name' }), h('input', { type: 'text', 'data-part': 'rank', placeholder: 'Rank', 'aria-label': 'Rank' }), h('input', { type: 'text', 'data-part': 'regNo', placeholder: 'Reg. no.', 'aria-label': 'Registration number' }));
+  var unit = h('input', { type: 'text', 'data-part': 'unit', placeholder: 'Unit, station or agency', 'aria-label': 'Unit or agency' });
+  var partyLbl = h('label', null, 'Received by');
+  var diary = h('input', { type: 'text', 'data-name': 'diaryRef', placeholder: 'e.g. D/55/2026' }), tm = h('input', { type: 'text', 'data-name': 'tmNo', placeholder: 'Telephone message number' });
+  var seal = sel(S.cfg.sealStates, 'Intact', { 'data-name': 'sealStatus' });
+  var newSeal = h('input', { type: 'text', 'data-name': 'newSealNo', placeholder: 'New seal number' });
+  var newSealF = fld('New seal number', newSeal, null, true); newSealF.hidden = true;
+  var auth = h('input', { type: 'text', 'data-name': 'authorityRef', placeholder: 'e.g. court order, DPP instruction' });
+  var authF = fld('Authority reference', auth, 'Required for return and disposal.'); authF.hidden = true;
+  var when = h('input', { type: 'datetime-local', 'data-name': 'movementAt', value: nowLocal(), max: nowLocal() });
+  var reason = h('textarea', { 'data-name': 'reason' }), cond = h('textarea', { 'data-name': 'conditionNote', style: 'min-height:56px' });
+  var idv = h('input', { type: 'checkbox', 'data-name': 'idVerified' });
+  var warn = h('div', { class: 'banner warn', hidden: true });
+  function upd() {
+    var to = toSel.value, LC = S.cfg.locations; partyLbl.textContent = to === LC[0] ? 'Handed over by' : 'Received by';
+    unit.placeholder = to === LC[5] ? 'Name of the agency (required)' : 'Unit, station or agency';
+    authF.hidden = S.cfg.sensitiveDest.indexOf(to) < 0; authF.querySelector('label').firstChild.textContent = (to === LC[3]) ? 'Court reference (optional)' : (to === LC[5]) ? 'Request or letter reference (optional)' : 'Authority reference';
+    if (to === 'Returned to Owner' || to === 'Disposed / Destroyed') { warn.hidden = false; warn.textContent = 'This closes the exhibit. No further movements can be recorded, and the entry goes to a supervisor for review.'; }
+    else if (to === LC[3]) { warn.hidden = false; warn.textContent = 'Movements to court go to a supervisor for review.'; }
+    else if (to === LC[5]) { warn.hidden = false; warn.textContent = 'Sending an exhibit to another agency goes to a supervisor for review. Enter the agency name below.'; } else warn.hidden = true;
+    newSealF.hidden = seal.value !== 'Broken and resealed';
+  }
+  toSel.addEventListener('change', upd); seal.addEventListener('change', upd);
+  var body = h('div', { style: 'display:flex;flex-direction:column;gap:14px' },
+    h('div', { class: 'banner', style: 'background:var(--steel-soft);border-color:#b9d1ee' }, 'Currently: ', h('b', null, rec.Location), ' with ', h('b', null, rec.Holder)),
+    h('div', { class: 'grid' }, fld('Move to', toSel, null, true), fld('Date and time of movement', when, 'Defaults to now. Late entries are flagged.', true)),
+    warn,
+    h('div', { class: 'field' }, partyLbl, party, unit, h('label', { class: 'check' }, idv, 'I have checked this person\u2019s identification')),
+    h('div', { class: 'grid' }, fld('Seal status', seal, null, true), newSealF, authF, fld('Diary reference', diary, 'The diary entry for this movement.'), fld('Telephone message (TM) number', tm, 'If the movement was requested or authorised by TM.')),
+    fld('Reason for movement', reason, null, true), fld('Condition note', cond, 'Optional. Anything different from the last recorded condition.'));
+  upd();
+  openModal({ title: 'Move exhibit ' + rec.ExhibitNo, body: body, wide: true, actions: [{ label: 'Cancel' }, { label: 'Record movement', kind: 'primary', onClick: async function () {
+    var v = collect(body); v.exhibitNo = rec.ExhibitNo; v.counterparty = Object.assign({}, v.counterparty, { unit: unit.value });
+    if (!String(v.counterparty.name || '').trim()) throw new Error('Enter the name of the person ' + (partyLbl.textContent === 'Handed over by' ? 'handing over' : 'receiving') + ' the exhibit.');
+    if (v.to === S.cfg.locations[5] && !unit.value.trim()) throw new Error('Enter the name of the agency receiving the exhibit.');
+    if (!v.reason.trim()) throw new Error('Reason for movement is required.');
+    try { await call('exhibit.move', v); }
+    catch (e) {
+      if (e.code === 'CONFIRM_REQUIRED') { var ok = await confirmBox('Examination not complete', e.message, 'Yes, record the movement'); if (!ok) return false; v.confirmIncomplete = true; await call('exhibit.move', v); }
+      else throw e;
+    }
+    toast('Movement recorded.', 'ok'); done();
+  } }] });
+}
+
+function assignDialog(rec, done) {
+  var body = h('div', { style: 'display:flex;flex-direction:column;gap:14px' }, h('div', { class: 'loading' }, 'Loading examiners...'));
+  openModal({ title: 'Assign ' + rec.ExhibitNo + ' to an examiner', body: body, actions: [{ label: 'Cancel' }, { label: 'Assign', kind: 'primary', onClick: async function () {
+    var v = collect(body); if (!v.examinerEmail) throw new Error('Choose an examiner.'); v.exhibitNo = rec.ExhibitNo;
+    await call('lab.assign', v); toast('Examination assigned.', 'ok'); done();
+  } }] });
+  call('lab.examiners').then(function (list) {
+    body.innerHTML = '';
+    if (!list.length) { body.appendChild(h('div', { class: 'banner warn' }, 'There are no active forensic examiners. Ask the administrator to add users with the examiner role.')); return; }
+    var ex = h('select', { 'data-name': 'examinerEmail' }, h('option', { value: '' }, 'Choose...'), list.map(function (u) { return h('option', { value: u.email }, (u.rank ? u.rank + ' ' : '') + u.name + ' (' + u.open + ' open)'); }));
+    body.appendChild(h('div', { class: 'grid' }, fld('Examiner', ex, null, true), fld('Priority', sel(S.cfg.priorities, 'Routine', { 'data-name': 'priority' }), null, true), fld('Due date', h('input', { type: 'date', 'data-name': 'dueDate' }))));
+    body.appendChild(fld('Examination requested', h('textarea', { 'data-name': 'request' }), 'What the investigator needs the examiner to do.', true));
+  }).catch(function () {});
+}
+
+function labDialog(rec, done) {
+  var status = sel(S.cfg.labStates, rec.LabStatus === 'Assigned' ? 'In progress' : '', { 'data-name': 'labStatus' });
+  var stmt = h('select', { 'data-name': 'statementSubmitted' }, ['', 'Yes', 'No', 'Not required'].map(function (o) { return h('option', { value: o }, o || 'Not stated'); }));
+  var results = h('div', { style: 'display:flex;flex-direction:column;gap:14px' },
+    h('div', { class: 'grid' }, fld('Extraction size', h('input', { type: 'text', 'data-name': 'extractionSize', placeholder: 'e.g. 48 GB' })), fld('Report size', h('input', { type: 'text', 'data-name': 'reportSize', placeholder: 'e.g. 12 MB' })), fld('Statement submitted', stmt)),
+    fld('Summary of findings', h('textarea', { 'data-name': 'findings', style: 'min-height:110px' }), 'Required to mark the examination complete.'),
+    h('div', { class: 'grid' }, fld('Tools used', h('input', { type: 'text', 'data-name': 'tools' })), fld('Report reference', h('input', { type: 'text', 'data-name': 'reportRef' }), 'Required when the report is issued.')),
+    fld('Methodology', h('textarea', { 'data-name': 'methodology', style: 'min-height:60px' })),
+    fld('Where the outputs are held', h('input', { type: 'text', 'data-name': 'outputsLocation' })),
+    fld('Hash values', h('textarea', { 'data-name': 'hashes', class: 'mono', placeholder: 'Item | SHA-256 | value', style: 'min-height:60px' }), 'One per line, in the form: Item | Algorithm | Value'));
+  function upd() { results.hidden = (status.value !== 'Completed' && status.value !== 'Report issued'); }
+  status.addEventListener('change', upd); upd();
+  var body = h('div', { style: 'display:flex;flex-direction:column;gap:14px' },
+    h('div', { class: 'banner', style: 'background:var(--steel-soft);border-color:#b9d1ee' }, 'Exhibit is ', h('b', null, rec.Location), '. Examination activity can only be logged while the exhibit is recorded in the Digital Forensics Lab.'),
+    h('div', { class: 'grid' }, fld('Examination status', status, null, true), fld('Date of analysis', h('input', { type: 'date', 'data-name': 'analysisDate', value: rec.AnalysisDate || nowLocal().slice(0, 10), max: nowLocal().slice(0, 10) }), 'Date the analysis took place.')), fld('Note', h('textarea', { 'data-name': 'note', style: 'min-height:60px' })), results);
+  openModal({ title: 'Update examination: ' + rec.ExhibitNo, body: body, wide: true, actions: [{ label: 'Cancel' }, { label: 'Save update', kind: 'primary', onClick: async function () {
+    var v = collect(body); v.exhibitNo = rec.ExhibitNo; if (!v.labStatus) throw new Error('Choose a status.');
+    await call('lab.update', v); toast('Examination updated.', 'ok'); done();
+  } }] });
+}
+
+function photoDialog(rec, done) {
+  var files = [], list = h('div', { class: 'muted small' }, 'No photographs chosen.');
+  var input = h('input', { type: 'file', accept: 'image/*', multiple: true, 'aria-label': 'Choose photographs' });
+  input.addEventListener('change', function () { files = Array.from(input.files); list.textContent = files.length ? files.length + ' photograph(s) ready to upload.' : 'No photographs chosen.'; });
+  var cap = h('input', { type: 'text', placeholder: 'e.g. Front of device, seal in place' });
+  openModal({ title: 'Add photographs to ' + rec.ExhibitNo, body: h('div', { style: 'display:flex;flex-direction:column;gap:14px' }, fld('Photographs', input), list, fld('Caption (applied to all)', cap)),
+    actions: [{ label: 'Cancel' }, { label: 'Upload', kind: 'primary', onClick: async function (m) {
+      if (!files.length) throw new Error('Choose at least one photograph.');
+      for (var i = 0; i < files.length; i++) { m.error(''); await uploadPhoto(rec.ExhibitNo, files[i], cap.value.trim() || files[i].name); }
+      toast(files.length + ' photograph(s) added.', 'ok'); done();
+    } }] });
+}
+
+function amendDialog(rec, done) {
+  var names = [].concat.apply([], GROUPS.map(function (g) { return g[1]; })).filter(function (n) { return n !== 'ExhibitNo'; });
+  var fx = rec.Forensic || {}, initial = {};
+  var body = h('div', { style: 'display:flex;flex-direction:column;gap:14px' },
+    h('div', { class: 'banner warn' }, 'The original values stay in the ledger. Every change is recorded with your name, the time and your reason, and goes to a supervisor for review.'));
+  var grid = h('div', { class: 'grid' });
+  names.forEach(function (n) {
+    var v = rec[n] || ''; if (FD[n].type === 'datetime') v = v.slice(0, 16); initial[n] = v;
+    grid.appendChild(fieldEl(n, Object.assign({}, FD[n], { hint: null }), v, 'amend'));
+  });
+  var fxGrid = h('div', { class: 'grid' }), fxInit = {};
+  Object.keys(FX).forEach(function (k) { var v = fx[k] || ''; if (FX[k].type === 'datetime') v = v.slice(0, 16); fxInit[k] = v; fxGrid.appendChild(fieldEl('F_' + k, Object.assign({}, FX[k], { req: 0 }), v, 'amend')); });
+  var reason = h('textarea', { 'data-name': '_reason' });
+  body.appendChild(h('details', { class: 'sec', open: true }, h('summary', null, 'Exhibit details'), h('div', null, grid)));
+  body.appendChild(h('details', { class: 'sec' }, h('summary', null, 'SIM cards'), h('div', null, simsBlock(rec.Sims))));
+  body.appendChild(h('details', { class: 'sec' }, h('summary', null, 'Forensic and digital evidence details'), h('div', null, fxGrid)));
+  body.appendChild(fld('Reason for the amendment', reason, 'At least 10 characters. Say what was wrong and how you know.', true));
+  openModal({ title: 'Amend record ' + rec.ExhibitNo, body: body, wide: true, actions: [{ label: 'Cancel' }, { label: 'Save amendment', kind: 'primary', onClick: async function () {
+    var all = collect(body), changes = {}, fxChanged = false, fxNew = {};
+    names.forEach(function (n) { if (String(all[n] || '') !== String(initial[n] || '')) changes[n] = all[n]; });
+    Object.keys(FX).forEach(function (k) { var v = all['F_' + k] || ''; if (v !== fxInit[k]) fxChanged = true; if (v) fxNew[k] = v; });
+    if (fxChanged) changes.Forensic = fxNew;
+    if (JSON.stringify(normSims(all.Sims)) !== JSON.stringify(normSims(rec.Sims))) changes.Sims = all.Sims || [];
+    if (!Object.keys(changes).length) throw new Error('You have not changed anything.');
+    if (all._reason.trim().length < 10) throw new Error('Give a reason of at least 10 characters.');
+    await call('exhibit.amend', { exhibitNo: rec.ExhibitNo, changes: changes, reason: all._reason }); toast('Amendment recorded.', 'ok'); done();
+  } }] });
+}
+
+/* ---------- Cases ---------- */
+function personString(p) { return (p.rank ? p.rank + ' ' : '') + (p.name || '') + (p.regNo ? ' (Reg. No. ' + p.regNo + ')' : ''); }
+
+function openCaseDialog() {
+  var grid = h('div', { class: 'grid' }, fieldEl('Offence', FD.Offence, '', 'intake'), fieldEl('InvestigatorUnit', FD.InvestigatorUnit, '', 'intake'));
+  var body = h('div', { style: 'display:flex;flex-direction:column;gap:14px' },
+    h('div', { class: 'banner', style: 'background:var(--steel-soft);border-color:#b9d1ee' }, 'Opening a case issues the next case number straight away, even if no exhibit has been received yet. The number is never reused.'),
+    fieldEl('InvestigatingOfficer', FD.InvestigatingOfficer, '', 'intake'), grid,
+    fld('Note', h('textarea', { 'data-name': 'note', style: 'min-height:56px' }), 'Optional.'),
+    S.cfg.allowManual ? fld('Case number', h('input', { type: 'text', 'data-name': 'caseRef', class: 'mono' }), 'Leave blank to issue the next number automatically.') : null);
+  openModal({ title: 'Open a new case', body: body, wide: true, actions: [{ label: 'Cancel' }, { label: 'Open case', kind: 'primary', onClick: async function () {
+    var v = collect(body);
+    if (!String(v.Offence || '').trim()) throw new Error('Offence or nature of matter is required.');
+    if (!String(v.InvestigatingOfficer.name || '').trim()) throw new Error('Investigating officer is required.');
+    var res = await call('case.open', { offence: v.Offence, investigatingOfficer: v.InvestigatingOfficer, investigatorUnit: v.InvestigatorUnit, note: v.note, caseRef: v.caseRef });
+    var prefill = { CaseRef: res.caseRef, Offence: v.Offence, InvestigatingOfficer: personString(v.InvestigatingOfficer), InvestigatorUnit: v.InvestigatorUnit };
+    openModal({ title: 'Case opened', body: h('div', { style: 'text-align:center;padding:10px 0' }, h('div', { class: 'muted' }, 'The case number is'), h('div', { class: 'mono', style: 'font-size:34px;font-weight:600;margin:6px 0' }, res.caseRef), h('div', { class: 'muted small' }, 'Quote this number on the case file. It is recorded in the ledger.')),
+      actions: [{ label: 'Done', onClick: function () { go('cases'); } }, { label: 'Log the first exhibit', kind: 'primary', onClick: function () { S.prefill = prefill; go('intake'); } }] });
+  } }] });
+}
+
+VIEWS.cases = async function () {
+  var list = await call('cases.list');
+  var q = h('input', { type: 'search', placeholder: 'Case number, offence, investigator or unit. * and ? work as wildcards.', 'aria-label': 'Search cases', autocomplete: 'off' });
+  var body = h('div');
+  function draw() {
+    var terms = parseQuery(q.value);
+    var rows = list.filter(function (c) {
+      var hay = [c.CaseRef, c.Offence, c.InvestigatingOfficer, c.InvestigatorUnit, c.Exhibits.join(' ')].join(' | ');
+      return terms.every(function (re) { return re.test(hay); });
+    });
+    body.innerHTML = '';
+    if (!rows.length) { body.appendChild(empty(list.length ? 'No cases match your search.' : 'No cases yet.', S.can['exhibit.intake'] && !list.length ? h('button', { class: 'btn primary', onclick: openCaseDialog }, 'Open the first case') : null)); return; }
+    body.appendChild(h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, ['Case', 'Opened', 'Offence', 'Investigator', 'Unit', 'Exhibits'].map(function (x) { return h('th', null, x); }))),
+      h('tbody', null, rows.map(function (c) {
+        return h('tr', { class: 'click', tabindex: '0', onclick: function () { go('case', c.CaseRef); }, onkeydown: function (e) { if (e.key === 'Enter') go('case', c.CaseRef); } },
+          h('td', { class: 'mono' }, c.CaseRef), h('td', null, fmtT(c.OpenedAt)), h('td', null, c.Offence), h('td', null, c.InvestigatingOfficer), h('td', null, c.InvestigatorUnit), h('td', null, h('b', null, c.ExhibitCount)));
+      })))));
+    body.appendChild(h('div', { class: 'pager' }, h('span', null, rows.length + ' case' + (rows.length === 1 ? '' : 's'))));
+  }
+  var timer = null; q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(draw, 150); });
+  draw();
+  return [pageHead('Cases', 'Every case, with the exhibits that belong to it. A case can receive more exhibits at any time.', S.can['exhibit.intake'] ? h('button', { class: 'btn primary', onclick: openCaseDialog }, 'Open a new case') : null),
+    h('div', { class: 'toolbar' }, h('div', { class: 'field grow' }, h('label', null, 'Search'), q)), body];
+};
+
+VIEWS.case = async function (ref) {
+  var list = await call('cases.list'), rows = await getRegister(true);
+  var c = list.filter(function (x) { return x.CaseRef === ref; })[0];
+  if (!c) throw new Error('Case ' + ref + ' was not found.');
+  var mine = rows.filter(function (r) { return r.CaseRef === ref; }).sort(function (a, b) { return a.ExhibitNo < b.ExhibitNo ? -1 : 1; });
+  var add = S.can['exhibit.intake'] ? h('button', { class: 'btn primary', onclick: function () { S.prefill = { CaseRef: c.CaseRef, Offence: c.Offence, InvestigatingOfficer: c.InvestigatingOfficer, InvestigatorUnit: c.InvestigatorUnit }; go('intake'); } }, 'Add an exhibit to this case') : null;
+  return [h('button', { class: 'btn sm', style: 'margin-bottom:12px', onclick: function () { go('cases'); } }, 'Back to cases'),
+    h('div', { class: 'pagehead', style: 'margin-bottom:12px' }, h('div', null, h('h1', { class: 'mono' }, 'Case ' + c.CaseRef), h('p', null, c.Offence || '')), add ? h('div', { class: 'actions' }, add) : null),
+    h('div', { class: 'panel' }, dlList([['Investigating officer', c.InvestigatingOfficer], ['Section, station or unit', c.InvestigatorUnit], ['Opened', fmtT(c.OpenedAt)], ['Opened by', c.OpenedBy], ['Exhibits', String(c.ExhibitCount)], ['Note', c.Note]])),
+    h('h2', { style: 'margin:22px 0 10px' }, 'Exhibits in this case'),
+    mine.length ? h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, ['Exhibit', 'Item', 'Location', 'Holder', 'Examination', 'Received'].map(function (x) { return h('th', null, x); }))),
+      h('tbody', null, mine.map(function (r) {
+        return h('tr', { class: 'click', tabindex: '0', onclick: function () { go('exhibit', r.ExhibitNo); }, onkeydown: function (e) { if (e.key === 'Enter') go('exhibit', r.ExhibitNo); } },
+          h('td', { class: 'mono' }, r.ExhibitNo), h('td', null, h('b', null, r.Category), h('div', { class: 'muted small' }, [r.Make, r.Model].filter(Boolean).join(' ') || r.Description)), h('td', null, locPill(r.Location)), h('td', null, r.Holder), h('td', null, labPill(r.LabStatus)), h('td', null, fmtT(r.ReceivedAt)));
+      })))) : empty('No exhibits have been received for this case yet.', add)];
+};
+
+/* ---------- Laboratory queue ---------- */
+VIEWS.lab = async function () {
+  var rows = await getRegister(true), mine = S.user.role === 'EXAMINER';
+  var open = ['Assigned', 'In progress', 'On hold'];
+  var waiting = rows.filter(function (r) { return r.Status === 'Active' && r.Location === 'Digital Forensics Lab' && r.LabStatus === 'Not assigned'; });
+  var active = rows.filter(function (r) { return open.indexOf(r.LabStatus) >= 0 && r.Status === 'Active' && (!mine || r.ExaminerEmail.toLowerCase() === S.user.email.toLowerCase()); });
+  var done = rows.filter(function (r) { return (r.LabStatus === 'Completed' || r.LabStatus === 'Report issued') && (!mine || r.ExaminerEmail.toLowerCase() === S.user.email.toLowerCase()); }).sort(function (a, b) { return a.LabCompletedAt < b.LabCompletedAt ? 1 : -1; }).slice(0, 25);
+  function table(list, cols) {
+    if (!list.length) return empty('Nothing here.');
+    return h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, cols.map(function (c) { return h('th', null, c[0]); }))), h('tbody', null, list.map(function (r) {
+      return h('tr', { class: 'click', tabindex: '0', onclick: function () { go('exhibit', r.ExhibitNo); }, onkeydown: function (e) { if (e.key === 'Enter') go('exhibit', r.ExhibitNo); } }, cols.map(function (c) { return h('td', null, c[1](r)); }));
+    }))));
+  }
+  var base = [['Exhibit', function (r) { return h('span', { class: 'mono' }, r.ExhibitNo); }], ['Item', function (r) { return r.Category + ': ' + (r.Make || r.Description); }]];
+  return [pageHead('Laboratory', mine ? 'Your assigned examinations.' : 'Examinations in progress and exhibits waiting in the lab.'),
+    h('div', { class: 'panel' }, h('h2', null, 'Examinations in progress'), table(active, base.concat([['Examiner', function (r) { return r.Examiner; }], ['Status', function (r) { return labPill(r.LabStatus); }], ['Assigned', function (r) { return fmtT(r.LabAssignedAt); }], ['Where', function (r) { return locPill(r.Location); }]]))),
+    waiting.length ? h('div', { class: 'panel' }, h('h2', null, 'In the lab, not yet assigned'), table(waiting, base.concat([['Case', function (r) { return r.CaseRef; }], ['Arrived', function (r) { return fmtT(r.LastMovementAt); }]]))) : null,
+    h('div', { class: 'panel' }, h('h2', null, 'Recently completed'), table(done, base.concat([['Examiner', function (r) { return r.Examiner; }], ['Status', function (r) { return labPill(r.LabStatus); }], ['Completed', function (r) { return fmtT(r.LabCompletedAt); }]])))];
+};
+
+/* ---------- Supervisor review ---------- */
+VIEWS.review = async function () {
+  var q = await call('review.queue');
+  function item(i) {
+    return h('div', { class: 'panel', style: 'padding:14px 16px' }, h('div', { class: 'pagehead', style: 'margin:0' }, h('div', null,
+      h('b', null, EVT_LABEL[i.type] + ' on '), h('a', { href: '#', class: 'mono', onclick: function (e) { e.preventDefault(); go('exhibit', i.exhibitNo); } }, i.exhibitNo),
+      h('div', { class: 'muted small' }, 'Entry #' + i.seq + ' by ' + i.actor.name + ', ' + fmtT(i.at)), h('div', { style: 'margin-top:6px' }, i.summary),
+      i.status === 'Queried' ? h('div', { class: 'banner warn', style: 'margin-top:8px' }, 'Queried by ' + i.reviewer + ': ' + i.note) : null,
+      i.status === 'Acknowledged' ? h('div', { class: 'muted small', style: 'margin-top:6px' }, 'Acknowledged by ' + i.reviewer + (i.note ? ': ' + i.note : '')) : null),
+      i.status !== 'Acknowledged' ? h('div', { class: 'actions' }, i.mine ? h('span', { class: 'muted small' }, 'You made this entry, so another supervisor must review it.') : [
+        h('button', { class: 'btn sm', onclick: function () { reviewDialog(i, 'Queried'); } }, 'Query'), h('button', { class: 'btn sm primary', onclick: function () { reviewDialog(i, 'Acknowledged'); } }, 'Acknowledge')]) : null));
+  }
+  function reviewDialog(i, outcome) {
+    var note = h('textarea', { 'data-name': 'note', style: 'min-height:70px' });
+    openModal({ title: outcome === 'Queried' ? 'Query this entry' : 'Acknowledge this entry', body: h('div', { style: 'display:flex;flex-direction:column;gap:14px' }, h('div', null, i.summary), fld(outcome === 'Queried' ? 'What are you querying?' : 'Note (optional)', note, null, outcome === 'Queried')),
+      actions: [{ label: 'Cancel' }, { label: outcome, kind: 'primary', onClick: async function () { await call('review.submit', { seq: i.seq, outcome: outcome, note: note.value }); toast('Review recorded.', 'ok'); go('review'); } }] });
+  }
+  return [pageHead('Supervisor review', 'Amendments and sensitive movements (court, return, disposal) are checked by a second person.'),
+    h('h2', { style: 'margin:0 0 10px' }, 'Waiting for review (' + q.open.length + ')'),
+    q.open.length ? q.open.map(item) : empty('Nothing is waiting for review.'),
+    h('h2', { style: 'margin:24px 0 10px' }, 'Recently acknowledged'), q.done.length ? q.done.map(item) : empty('No reviews completed yet.')];
+};
+
+/* ---------- Statistics ---------- */
+var STAT_SECTION_LABELS = [['summary', 'Headline figures'], ['groups', 'Breakdown table'], ['trend', 'Month by month'], ['ageing', 'Time in custody'], ['quality', 'Record quality'], ['mix', 'Categories and offences']];
+var STAT_MEASURE_LABELS = [['received', 'Exhibits received'], ['completed', 'Examinations completed'], ['within', 'Within target'], ['waiting', 'Waiting for examination'], ['oldest', 'Oldest waiting'], ['custody', 'In custody now'], ['overdue', 'Overdue now']];
+var STAT_STATUS_LABELS = [['examined', 'Examination completed'], ['waiting', 'Not yet examined'], ['custody', 'Currently in custody'], ['closed', 'Closed or released']];
+var STAT_SORT_LABELS = [['received', 'Most received'], ['completed', 'Most completed'], ['waiting', 'Most waiting'], ['custody', 'Most in custody'], ['name', 'Name, A to Z']];
+var STAT_PRESETS = [['thisMonth', 'This month'], ['lastMonth', 'Last month'], ['thisQuarter', 'This quarter'], ['thisYear', 'This year'], ['lastYear', 'Last year'], ['last12', 'Last 12 months'], ['last30', 'Last 30 days']];
+
+function presetDates(key, today) {
+  var y = +today.slice(0, 4), m = +today.slice(5, 7), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  var last = function (yy, mm) { return new Date(Date.UTC(yy, mm, 0)).getUTCDate(); };
+  var ago = function (days) { return new Date(Date.parse(today + 'T00:00:00Z') - days * 86400000).toISOString().slice(0, 10); };
+  switch (key) {
+    case 'thisMonth': return [y + '-' + p2(m) + '-01', today];
+    case 'lastMonth': { var yy = m === 1 ? y - 1 : y, mm = m === 1 ? 12 : m - 1; return [yy + '-' + p2(mm) + '-01', yy + '-' + p2(mm) + '-' + last(yy, mm)]; }
+    case 'thisQuarter': { var q = Math.floor((m - 1) / 3) * 3 + 1; return [y + '-' + p2(q) + '-01', today]; }
+    case 'thisYear': return [y + '-01-01', today];
+    case 'lastYear': return [(y - 1) + '-01-01', (y - 1) + '-12-31'];
+    case 'last12': return [ago(364), today];
+    case 'last30': return [ago(29), today];
+  }
+  return null;
+}
+function fmtDay(s) { return s ? fmtT(s) : ''; }
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+function numOrDash(v, u) { return v === null || v === undefined ? '—' : v + (u || ''); }
+
+/** A collapsible list of checkboxes with a find box. get() returns the chosen names. */
+function multiPick(label, items, chosen, onChange) {
+  var sel = {}; (chosen || []).forEach(function (c) { sel[c] = true; });
+  var count = h('span', { class: 'n' }), list = h('div', { class: 'list' }), find = h('input', { type: 'search', placeholder: 'Find', 'aria-label': 'Find in ' + label.toLowerCase() });
+  function upd() { var n = Object.keys(sel).filter(function (k) { return sel[k]; }).length; count.textContent = n ? n + ' chosen' : 'All'; }
+  function draw() {
+    var q = find.value.trim().toLowerCase();
+    list.innerHTML = '';
+    items.filter(function (i) { return !q || i.name.toLowerCase().indexOf(q) >= 0; }).forEach(function (i) {
+      var cb = h('input', { type: 'checkbox' }); cb.checked = !!sel[i.name];
+      cb.addEventListener('change', function () { if (cb.checked) sel[i.name] = true; else delete sel[i.name]; upd(); if (onChange) onChange(); });
+      list.appendChild(h('label', null, cb, h('span', null, i.name), i.count != null ? h('em', null, i.count) : null));
+    });
+    if (!list.children.length) list.appendChild(h('div', { class: 'muted small' }, 'No match.'));
+  }
+  find.addEventListener('input', draw); upd(); draw();
+  var d = h('details', { class: 'pick' }, h('summary', null, h('span', null, label), count), h('div', { class: 'body' }, items.length > 8 ? find : null, list));
+  if (chosen && chosen.length) d.open = true;
+  return { el: d, get: function () { return Object.keys(sel).filter(function (k) { return sel[k]; }); }, set: function (arr) { sel = {}; (arr || []).forEach(function (a) { sel[a] = true; }); upd(); draw(); } };
+}
+
+VIEWS.stats = async function () {
+  var opts = await call('stats.options');
+  var cfg = S.statsCfg || { preset: 'thisYear', from: '', to: '', groupBy: 'unit', compare: 'none', targetDays: opts.targetDays, topN: 15, sortBy: 'received', measures: STAT_MEASURE_LABELS.map(function (x) { return x[0]; }), sections: STAT_SECTIONS_ALL(), filters: { units: [], kinds: [], categories: [], examiners: [], locations: [], offence: '', status: [] } };
+  var savedId = S.statsSavedId || '';
+  S.statsCfg = null; S.statsSavedId = null;
+  function STAT_SECTIONS_ALL() { return STAT_SECTION_LABELS.map(function (x) { return x[0]; }); }
+  if (cfg.preset && cfg.preset !== 'custom') { var pd = presetDates(cfg.preset, opts.today); cfg.from = pd[0]; cfg.to = pd[1]; }
+  if (!cfg.from) { var d0 = presetDates('thisYear', opts.today); cfg.from = d0[0]; cfg.to = d0[1]; cfg.preset = 'thisYear'; }
+
+  var out = h('div', { class: 'sheet', 'aria-live': 'polite' });
+  var groupSel = h('select', { 'aria-label': 'Break down by' }, Object.keys(opts.groups).filter(function (k) { return opts.peopleAllowed || (k !== 'investigator' && k !== 'examiner'); }).map(function (k) { return h('option', { value: k }, opts.groups[k]); }));
+  var fromIn = h('input', { type: 'date', 'aria-label': 'From' }), toIn = h('input', { type: 'date', 'aria-label': 'To' });
+  var targetIn = h('input', { type: 'number', min: '1', max: '3650', 'aria-label': 'Target days' });
+  var rowsIn = h('select', { 'aria-label': 'Rows shown' }, [10, 15, 25, 50].map(function (n) { return h('option', { value: n }, n + ' rows'); }));
+  var offenceIn = h('input', { type: 'text', placeholder: 'For example *fraud*', 'aria-label': 'Offence contains' });
+  var cmpRadios = [['none', 'No comparison'], ['previous', 'The period just before'], ['lastYear', 'The same period last year']].map(function (o) {
+    var r = h('input', { type: 'radio', name: 'cmp', value: o[0] }); return { v: o[0], r: r, el: h('label', { class: 'check' }, r, h('span', null, o[1])) };
+  });
+  var secBoxes = STAT_SECTION_LABELS.map(function (o) { var c = h('input', { type: 'checkbox' }); return { v: o[0], c: c, el: h('label', { class: 'check' }, c, h('span', null, o[1])) }; });
+  var measBoxes = STAT_MEASURE_LABELS.map(function (o) { var c = h('input', { type: 'checkbox' }); return { v: o[0], c: c, el: h('label', { class: 'check' }, c, h('span', null, o[1])) }; });
+  var statBoxes = STAT_STATUS_LABELS.map(function (o) { var c = h('input', { type: 'checkbox' }); return { v: o[0], c: c, el: h('label', { class: 'check' }, c, h('span', null, o[1])) }; });
+  var integBox = h('input', { type: 'checkbox' });
+  var sortSel = h('select', { 'aria-label': 'Order the table by' }, STAT_SORT_LABELS.map(function (o) { return h('option', { value: o[0] }, o[1]); }));
+  var presetBtns = STAT_PRESETS.concat([['custom', 'Choose dates']]).map(function (p) {
+    var b = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', onclick: function () {
+      cfg.preset = p[0];
+      if (p[0] !== 'custom') { var dd = presetDates(p[0], opts.today); fromIn.value = dd[0]; toIn.value = dd[1]; }
+      markPreset(); } }, p[1]);
+    b._k = p[0]; return b;
+  });
+  function markPreset() { presetBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b._k === cfg.preset)); }); }
+  var picks = {
+    kinds: multiPick('Type of unit', opts.kinds.map(function (k) { return { name: k }; }), cfg.filters.kinds),
+    units: multiPick('Sections, stations and units', opts.units, cfg.filters.units),
+    categories: multiPick('Type of device', opts.categories, cfg.filters.categories),
+    examiners: multiPick('Examiner', opts.examiners, cfg.filters.examiners),
+    locations: multiPick('Current location', opts.locations.map(function (l) { return { name: l }; }), cfg.filters.locations)
+  };
+  function load(c) {
+    cfg = c; groupSel.value = opts.groups[c.groupBy] && (opts.peopleAllowed || (c.groupBy !== 'investigator' && c.groupBy !== 'examiner')) ? c.groupBy : 'unit';
+    if (c.preset && c.preset !== 'custom') { var dd = presetDates(c.preset, opts.today); cfg.from = dd[0]; cfg.to = dd[1]; }
+    fromIn.value = cfg.from; toIn.value = cfg.to; targetIn.value = c.targetDays || opts.targetDays; rowsIn.value = String(c.topN || 15);
+    offenceIn.value = (c.filters && c.filters.offence) || '';
+    cmpRadios.forEach(function (x) { x.r.checked = x.v === (c.compare || 'none'); });
+    secBoxes.forEach(function (x) { x.c.checked = (c.sections || STAT_SECTIONS_ALL()).indexOf(x.v) >= 0; });
+    Object.keys(picks).forEach(function (k) { picks[k].set((c.filters && c[k]) || (c.filters && c.filters[k]) || []); });
+    var ms = (c.measures && c.measures.length) ? c.measures : STAT_MEASURE_LABELS.map(function (x) { return x[0]; });
+    measBoxes.forEach(function (x) { x.c.checked = ms.indexOf(x.v) >= 0; });
+    var sts = (c.filters && c.filters.status) || [];
+    statBoxes.forEach(function (x) { x.c.checked = sts.indexOf(x.v) >= 0; });
+    sortSel.value = c.sortBy || 'received';
+    integBox.checked = c.integrity !== false;
+    markPreset();
+  }
+  function read() {
+    var cmp = cmpRadios.filter(function (x) { return x.r.checked; })[0];
+    cfg = {
+      preset: cfg.preset, from: fromIn.value, to: toIn.value, groupBy: groupSel.value, compare: cmp ? cmp.v : 'none', targetDays: +targetIn.value || opts.targetDays, topN: +rowsIn.value || 15,
+      sections: secBoxes.filter(function (x) { return x.c.checked; }).map(function (x) { return x.v; }),
+      measures: measBoxes.filter(function (x) { return x.c.checked; }).map(function (x) { return x.v; }), sortBy: sortSel.value, integrity: integBox.checked,
+      filters: { units: picks.units.get(), kinds: picks.kinds.get(), categories: picks.categories.get(), examiners: picks.examiners.get(), locations: picks.locations.get(), offence: offenceIn.value.trim(), status: statBoxes.filter(function (x) { return x.c.checked; }).map(function (x) { return x.v; }) }
+    };
+    if (cfg.preset !== 'custom') { var pd2 = presetDates(cfg.preset, opts.today); if (pd2 && (pd2[0] !== cfg.from || pd2[1] !== cfg.to)) cfg.preset = 'custom'; }
+    return cfg;
+  }
+  [fromIn, toIn].forEach(function (i) { i.addEventListener('change', function () { cfg.preset = 'custom'; markPreset(); }); });
+
+  /* saved set-ups */
+  var savedSel = h('select', { 'aria-label': 'Saved report set-ups' });
+  var shareBox = h('input', { type: 'checkbox' });
+  function fillSaved() {
+    savedSel.innerHTML = ''; savedSel.appendChild(h('option', { value: '' }, opts.saved.length ? 'Choose a saved set-up' : 'None saved yet'));
+    opts.saved.forEach(function (s) { savedSel.appendChild(h('option', { value: s.id }, s.name + (s.mine ? '' : ' (' + s.owner + ')') + (s.shared && s.mine ? ' – shared' : ''))); });
+    savedSel.value = savedId;
+  }
+  function cur() { return opts.saved.filter(function (s) { return s.id === savedId; })[0]; }
+  var delBtn = h('button', { type: 'button', class: 'btn sm', onclick: async function () {
+    var c = cur(); if (!c) return;
+    if (!(await confirmBox('Delete saved set-up', 'Delete "' + c.name + '"? The reports already downloaded are not affected.', 'Delete'))) return;
+    try { await call('stats.delete', { id: c.id }); opts.saved = opts.saved.filter(function (s) { return s.id !== c.id; }); savedId = ''; fillSaved(); sync(); toast('Deleted "' + c.name + '".', 'ok'); } catch (e) { if (!e.handled) toast(e.message, 'err'); }
+  } }, 'Delete');
+  var saveBtn = h('button', { type: 'button', class: 'btn sm', onclick: function () { saveSetup(); } }, 'Save set-up');
+  function sync() { var c = cur(); delBtn.hidden = !(c && c.mine); shareBox.checked = !!(c && c.shared); saveBtn.textContent = c && c.mine ? 'Update set-up' : 'Save as new set-up'; }
+  savedSel.addEventListener('change', function () { savedId = savedSel.value; var c = cur(); if (c) { load(Object.assign({ preset: 'custom' }, c.config)); run(); } sync(); });
+  async function saveSetup() {
+    var c = cur(), name = c && c.mine ? c.name : '';
+    var nameIn = h('input', { type: 'text', maxlength: '80', value: name, placeholder: 'For example Monthly report for the unit head' });
+    var share = h('input', { type: 'checkbox' }); share.checked = shareBox.checked;
+    var m = openModal({ title: c && c.mine ? 'Update saved set-up' : 'Save this report set-up', body: h('div', { style: 'display:flex;flex-direction:column;gap:12px' },
+      h('div', { class: 'field' }, h('label', null, 'Name'), nameIn),
+      h('label', { class: 'check' }, share, h('span', null, 'Let other users of the system open this set-up')),
+      h('p', { class: 'muted small', style: 'margin:0' }, 'A set-up saves the period choice, breakdown, filters and sections. A period such as "This month" moves forward each time you open it.')),
+      actions: [{ label: 'Cancel' }, { label: 'Save', kind: 'primary', onClick: async function () {
+        var r = await call('stats.save', { id: c && c.mine ? c.id : '', name: nameIn.value, shared: share.checked, config: read() });
+        var o = await call('stats.options'); opts.saved = o.saved; savedId = r.id; fillSaved(); sync(); toast('Saved "' + nameIn.value.trim() + '".', 'ok'); } }] });
+    nameIn.focus();
+  }
+
+  /* running and drawing */
+  var runBtn = h('button', { type: 'button', class: 'btn primary', onclick: function () { run(); } }, 'Show report');
+  var lastCfg = null;
+  async function run() {
+    var c = read();
+    if (!c.from || !c.to) { toast('Choose a start and an end date.', 'err'); return; }
+    runBtn.disabled = true; out.innerHTML = ''; out.appendChild(h('div', { class: 'loading' }, h('div', { class: 'spinner dark' }), 'Working out the figures...'));
+    try { var res = await call('stats.run', c); lastCfg = c; draw(res); }
+    catch (e) { out.innerHTML = ''; if (!e.handled) out.appendChild(h('div', { class: 'banner err' }, e.message)); }
+    runBtn.disabled = false;
+  }
+  function describe(res) {
+    var c = res.config, g = opts.groups[c.groupBy].toLowerCase();
+    var s = 'Exhibits received ' + fmtDay(res.period.from) + ' to ' + fmtDay(res.period.to) + ', by ' + g;
+    if (res.comparePeriod) s += ', compared with ' + fmtDay(res.comparePeriod.from) + ' to ' + fmtDay(res.comparePeriod.to);
+    return s;
+  }
+  function applied(res) {
+    var f = res.config.filters, chips = [];
+    function add(label, key, val) { chips.push(h('button', { type: 'button', 'aria-label': 'Remove filter ' + label, onclick: function () { if (key === 'offence') { offenceIn.value = ''; } else { var cur2 = picks[key].get().filter(function (x) { return x !== val; }); picks[key].set(cur2); } run(); } }, label, h('b', { 'aria-hidden': 'true' }, '×'))); }
+    f.kinds.forEach(function (v) { add('Type: ' + v, 'kinds', v); }); f.units.forEach(function (v) { add(v, 'units', v); }); f.categories.forEach(function (v) { add(v, 'categories', v); });
+    f.examiners.forEach(function (v) { add('Examiner: ' + v, 'examiners', v); }); f.locations.forEach(function (v) { add('At ' + v, 'locations', v); }); if (f.offence) add('Offence: ' + f.offence, 'offence');
+    return chips.length ? h('div', { class: 'applied' }, chips) : null;
+  }
+  function delta(a, b, lowerBetter, unit) {
+    if (b === null || b === undefined || a === null || a === undefined) return null;
+    var d = Math.round((a - b) * 10) / 10, cls = 'd';
+    if (lowerBetter !== undefined && d !== 0) cls += (d < 0) === lowerBetter ? ' good' : ' worse';
+    return h('div', { class: cls }, (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + (unit || '') + ' compared with ' + b + (unit || ''));
+  }
+  function drill(by, name) {
+    if (by === 'unit') { picks.units.set([name]); groupSel.value = 'category'; }
+    else if (by === 'kind') { picks.kinds.set([name]); groupSel.value = 'unit'; }
+    else if (by === 'category') { picks.categories.set([name]); groupSel.value = 'unit'; }
+    else if (by === 'examiner') { picks.examiners.set([name]); groupSel.value = 'category'; }
+    else if (by === 'location') { picks.locations.set([name]); groupSel.value = 'unit'; }
+    else return;
+    run();
+  }
+  function draw(res) {
+    out.innerHTML = '';
+    out.appendChild(h('h2', { class: 'title' }, describe(res)));
+    var ap = applied(res);
+    out.appendChild(h('p', { class: 'sub' }, plural(res.rowsConsidered, 'exhibit', 'exhibits') + ' in the register match your filters. Target: ' + res.config.targetDays + ' days, counted from the date the exhibit arrived. An exhibit not yet examined counts as missed once it has waited longer than that.'));
+    if (ap) out.appendChild(ap);
+    var S0 = res.summary;
+    if (S0) {
+      var c0 = S0.cur, p0 = S0.prev;
+      if (!c0.received && !c0.completed) out.appendChild(h('div', { class: 'banner warn', style: 'margin-bottom:16px' }, 'No exhibits were received or completed in this period with these filters. Choose a longer period or remove a filter.'));
+      var M = res.config.measures || [], has = function (m) { return M.indexOf(m) >= 0; }, cards = [];
+      if (has('received')) cards.push(h('div', null, h('b', null, c0.received), h('span', null, 'Exhibits received'), p0 && delta(c0.received, p0.received)));
+      if (has('completed')) cards.push(h('div', null, h('b', null, c0.completed), h('span', null, 'Examinations completed'), p0 && delta(c0.completed, p0.completed)));
+      if (has('within')) cards.push(h('div', null, h('b', null, numOrDash(c0.withinTargetPct, '%')), h('span', null, 'Within ' + res.config.targetDays + ' days of arrival'), h('small', { class: 'muted' }, c0.targetDue ? c0.targetHit + ' of ' + c0.targetDue + ' due' : 'none due yet'), p0 && delta(c0.withinTargetPct, p0.withinTargetPct, false, ' points')));
+      if (has('waiting') || has('oldest')) cards.push(h('div', null, h('b', null, has('waiting') ? c0.waiting : (c0.oldestWaiting === null ? '–' : c0.oldestWaiting + ' d')), h('span', null, has('waiting') ? 'Waiting for examination' : 'Oldest waiting'), h('small', { class: 'muted' }, c0.waiting ? (has('oldest') || has('waiting') ? 'oldest ' + c0.oldestWaiting + ' days since arrival' : '') : 'none waiting'), has('waiting') && p0 && delta(c0.waiting, p0.waiting, true)));
+      if (has('custody')) cards.push(h('div', null, h('b', null, S0.openNow), h('span', null, 'In custody now'), h('small', { class: 'muted' }, S0.inLabNow + ' in examination')));
+      if (has('overdue')) cards.push(h('div', null, h('b', { style: S0.overdueNow ? 'color:var(--bad)' : '' }, S0.overdueNow), h('span', null, 'Overdue now')));
+      if (cards.length) out.appendChild(h('div', { class: 'strip' }, cards));
+      if (c0.fate && (c0.received || c0.completed)) {
+        var fate = c0.fate, tr = function (l, v, b) { return h('tr', null, h('th', { style: 'text-align:left;font-weight:' + (b ? 700 : 500) }, l), h('td', { class: 'n' }, b ? h('b', null, v) : v)); };
+        out.appendChild(h('div', { class: 'panel', style: 'margin-bottom:16px' }, h('h3', null, c0.received + ' Exhibits - Breakdown'),
+          h('table', { style: 'margin-top:8px;max-width:460px' }, tr('Examined', fate.examined), tr('Marked examined, no date recorded', fate.examinedNoDate), tr('Closed without examination', fate.closedNoExam), tr('Still waiting for examination', fate.waiting), tr('Total received', c0.received, true))));
+      }
+    }
+    if (res.groups) out.appendChild(groupSection(res));
+    if (res.trend) out.appendChild(trendSection(res));
+    if (res.ageing) out.appendChild(ageingSection(res));
+    if (res.quality) out.appendChild(qualitySection(res));
+    if (res.mix) out.appendChild(mixSection(res));
+    if (res.integrity && !res.integrity.ok) out.appendChild(h('div', { class: 'banner bad' }, 'The ledger does not match its system anchor. Do not rely on these figures until the administrator has investigated.'));
+  }
+  function groupSection(res) {
+    var g = res.groups, cmp = !!res.comparePeriod, max = 1;
+    g.rows.forEach(function (r) { max = Math.max(max, r.received, r.prevReceived || 0); });
+    var canDrill = ['unit', 'kind', 'category', 'examiner', 'location'].indexOf(g.by) >= 0;
+    var GM = res.config.measures || [], gh = function (m) { return GM.indexOf(m) >= 0; };
+    var head = [g.label].concat(gh('received') ? ['Received'] : [], gh('completed') ? ['Done'] : [], gh('within') ? ['Within target'] : [], gh('waiting') ? ['Waiting'] : [], gh('oldest') ? ['Oldest'] : [], gh('custody') ? ['In custody'] : [], gh('overdue') ? ['Overdue'] : []);
+    var body = g.rows.map(function (r) {
+      var nm = h('td', { class: 'name' }, canDrill ? h('button', { type: 'button', class: 'btn sm', style: 'border:0;background:none;padding:0;min-height:0;text-align:left;color:var(--steel)', title: g.by === 'unit' ? 'Show only this one, split by category' : 'Show only this one', onclick: function () { drill(g.by, r.name); } }, r.label || r.name) : (r.label || r.name), r.kind && r.kind !== 'Other' && r.kind !== 'Not recorded' ? h('span', { class: 'tag' }, r.kind) : null);
+      var rec = h('div', { class: 'pair' }, h('span', { class: 'v' }, r.received), h('div', { class: 'b', style: 'width:' + Math.max(2, Math.round(r.received / max * 76)) + 'px' }),
+        cmp ? h('div', { class: 'b prev', style: 'width:' + Math.max(2, Math.round((r.prevReceived || 0) / max * 76)) + 'px', title: 'Comparison period: ' + (r.prevReceived || 0) }) : null, cmp ? h('span', { class: 'cmp' }, 'was ' + (r.prevReceived || 0)) : null);
+      var cells = [nm];
+      if (gh('received')) cells.push(h('td', { class: 'n' }, rec));
+      if (gh('completed')) cells.push(h('td', { class: 'n' }, r.completed));
+      if (gh('within')) cells.push(h('td', { class: 'n', title: r.targetDue ? r.targetHit + ' of ' + r.targetDue + ' due' : 'none due yet' }, numOrDash(r.withinTargetPct, '%'), r.targetDue ? h('small', { class: 'muted', style: 'display:block' }, r.targetHit + ' of ' + r.targetDue) : null));
+      if (gh('waiting')) cells.push(h('td', { class: 'n' }, r.waiting || 0));
+      if (gh('oldest')) cells.push(h('td', { class: 'n' }, r.oldestWaiting === null || r.oldestWaiting === undefined ? '–' : r.oldestWaiting + ' d'));
+      if (gh('custody')) cells.push(h('td', { class: 'n' }, r.openNow));
+      if (gh('overdue')) cells.push(h('td', { class: 'n' }, r.overdueNow ? h('b', { style: 'color:var(--bad)' }, r.overdueNow) : 0));
+      return h('tr', null, cells);
+    });
+    var t = g.totals;
+    var tc = [h('td', null, 'All shown')];
+    if (gh('received')) tc.push(h('td', { class: 'n' }, t.received));
+    if (gh('completed')) tc.push(h('td', { class: 'n' }, t.completed));
+    if (gh('within')) tc.push(h('td', null));
+    if (gh('waiting')) tc.push(h('td', { class: 'n' }, t.waiting || 0));
+    if (gh('oldest')) tc.push(h('td', null));
+    if (gh('custody')) tc.push(h('td', { class: 'n' }, t.openNow));
+    if (gh('overdue')) tc.push(h('td', { class: 'n' }, t.overdueNow));
+    body.push(h('tr', { class: 'tot' }, tc));
+    var sec = h('section', null, h('h2', null, 'By ' + g.label.toLowerCase()),
+      h('p', { class: 'note' }, 'Received counts exhibits logged in the period. Done counts examinations finished in the period, whenever the exhibit arrived. Within target looks at exhibits received in the period: it counts days from the day each one arrived, and an exhibit still waiting counts against the target once it has waited too long (the small figure shows hit of due). In custody and overdue are as at today.' + (canDrill ? ' Select a name to look at it more closely.' : '')),
+      g.rows.length ? h('div', { class: 'tablewrap' }, h('table', { class: 'fig' }, h('thead', null, h('tr', null, head.map(function (x, i) { return h('th', { class: i ? 'n' : '' }, x); }))), h('tbody', null, body))) : empty('Nothing to list for this period and these filters.'));
+    if (g.more) sec.appendChild(h('p', { class: 'muted small', style: 'margin-top:8px' }, g.more + ' more not shown. ', h('button', { type: 'button', class: 'btn sm', onclick: function () { rowsIn.value = '50'; run(); } }, 'Show up to 50 rows')));
+    if (g.by === 'unit' && !opts.aliasesSet && g.rows.length > 3) sec.appendChild(h('p', { class: 'muted small', style: 'margin-top:8px' }, 'If the same section or station appears under different spellings, the administrator can write the full name in Administration, Unit names.'));
+    return sec;
+  }
+  function trendSection(res) {
+    var T = res.trend, max = 1; T.forEach(function (m) { max = Math.max(max, m.received, m.completed); });
+    var chart = h('div', { class: 'trend', role: 'img', 'aria-label': 'Exhibits received and examinations completed by month. The figures are in the table below.' }, T.map(function (m) {
+      return h('div', { class: 'm' }, h('div', { class: 'pairb' }, h('i', { style: 'height:' + Math.round(m.received / max * 100) + '%', title: m.received + ' received' }), h('i', { class: 'c', style: 'height:' + Math.round(m.completed / max * 100) + '%', title: m.completed + ' completed' })), h('small', null, MONTHS[+m.month.slice(5) - 1] + (T.length > 12 || m.month.slice(5) === '01' ? ' ' + m.month.slice(2, 4) : '')));
+    }));
+    var tbl = h('div', { class: 'tablewrap', style: 'margin-top:8px' }, h('table', { class: 'fig' }, h('thead', null, h('tr', null, h('th', null, 'Month'), h('th', { class: 'n' }, 'Received'), h('th', { class: 'n' }, 'Completed'))),
+      h('tbody', null, T.map(function (m) { return h('tr', null, h('td', null, m.month + ' (' + MONTHS_FULL[+m.month.slice(5) - 1] + ')'), h('td', { class: 'n' }, m.received), h('td', { class: 'n' }, m.completed)); }))));
+    return h('section', null, h('h2', null, 'Month by month'), h('div', { class: 'legend' }, h('span', null, h('i'), 'Received'), h('span', null, h('i', { class: 'c' }), 'Completed')), chart, h('details', { class: 'fold' }, h('summary', null, 'Show the figures as a table'), tbl));
+  }
+  function ageingSection(res) {
+    var A = res.ageing;
+    return h('section', null, h('h2', null, 'How long exhibits have been where they are'), h('p', { class: 'note' }, 'Exhibits still in custody, counted by days since their last movement, as at ' + fmtDay(A.asOf) + '. This view ignores the period and the comparison.'),
+      A.rows.length ? h('div', { class: 'tablewrap' }, h('table', { class: 'fig' }, h('thead', null, h('tr', null, h('th', null, 'Location'), A.labels.map(function (l) { return h('th', { class: 'n' }, l); }), h('th', { class: 'n' }, 'Total'), h('th', { class: 'n' }, 'Oldest'))),
+        h('tbody', null, A.rows.map(function (r) { return h('tr', null, h('td', { class: 'name' }, r.location), r.buckets.map(function (v, i) { return h('td', { class: 'age' + (i === 4 && v ? ' hot' : '') }, v || '–'); }), h('td', { class: 'age' }, r.total), h('td', { class: 'age' }, r.oldest + ' days')); })))) : empty('No exhibits are in custody with these filters.'));
+  }
+  function qualitySection(res) {
+    var Q = res.quality;
+    function row(label, v, p) { return [h('span', null, label, p !== undefined && p !== null && v !== null ? h('span', { class: 'muted small' }, ' (was ' + p + '%)') : null), h('b', null, numOrDash(v, '%')), h('div', { class: 'track' }, h('div', { class: 'fill', style: 'width:' + (v || 0) + '%' }))]; }
+    var pv = Q.prev || {};
+    return h('section', null, h('h2', null, 'Record quality'), h('p', { class: 'note' }, 'Measured on the ' + plural(Q.received, 'exhibit', 'exhibits') + ' received in the period. Lower is better for the first two; higher is better for the third.'),
+      h('div', { class: 'q' }, row('Amended after first entry', Q.amendedPct, pv.amendedPct), row('Logged without a photograph', Q.noPhotoPct, pv.noPhotoPct), row('Examinations completed with a statement submitted', Q.statementPct, pv.statementPct)),
+      Q.noUnit ? h('p', { class: 'muted small' }, Q.noUnit + ' of these have no section, station or unit recorded, so they cannot be counted against one. They appear as "(No unit recorded)".') : null);
+  }
+  function mixSection(res) {
+    function obj(t) { var o = {}; t.rows.forEach(function (r) { o[r.name] = r.count; }); return o; }
+    var M = res.mix;
+    return h('section', null, h('h2', null, 'What was received'), h('div', { class: 'cols' },
+      h('div', { class: 'panel' }, h('h3', { style: 'margin-bottom:10px' }, 'Types of device'), M.category.total ? bars(obj(M.category)) : h('div', { class: 'muted small' }, 'Nothing received in this period.')),
+      h('div', { class: 'panel' }, h('h3', { style: 'margin-bottom:10px' }, 'Offences'), M.offence.total ? bars(obj(M.offence)) : h('div', { class: 'muted small' }, 'Nothing received in this period.'), M.offence.more ? h('p', { class: 'muted small', style: 'margin:8px 0 0' }, M.offence.more + ' more offences not shown.') : null)));
+  }
+
+  async function exportAs(action, btn) {
+    var old = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing...';
+    try { var r = await call(action, read()); download(r.data, r.name, r.mime); toast('Downloaded ' + r.name, 'ok'); }
+    catch (e) { if (!e.handled) toast(e.message, 'err'); }
+    btn.disabled = false; btn.textContent = old;
+  }
+  var pdfBtn = h('button', { class: 'btn primary', onclick: function (e) { exportAs('stats.pdf', e.target); } }, 'Download PDF');
+  var csvBtn = h('button', { class: 'btn', onclick: function (e) { exportAs('stats.csv', e.target); } }, 'Download CSV');
+
+  var builder = h('form', { class: 'builder', 'aria-label': 'Report builder', onsubmit: function (e) { e.preventDefault(); run(); } },
+    h('div', { class: 'grp' }, h('label', { class: 'lbl', for: 'ss-sel' }, 'Saved set-ups'), (savedSel.id = 'ss-sel', savedSel), h('div', { class: 'actions', style: 'margin-top:8px;align-items:center' }, saveBtn, delBtn)),
+    h('div', { class: 'grp' }, h('span', { class: 'lbl' }, 'Period'), h('div', { class: 'chips', style: 'margin-bottom:10px' }, presetBtns), h('div', { class: 'row2' }, h('div', { class: 'field' }, h('label', null, 'From'), fromIn), h('div', { class: 'field' }, h('label', null, 'To'), toIn))),
+    h('div', { class: 'grp' }, h('label', { class: 'lbl' }, 'Break down by'), groupSel, h('p', { class: 'hint muted small', style: 'margin:6px 0 0' }, 'Sections, stations and units come from the investigator’s unit entered at intake.')),
+    h('div', { class: 'grp' }, h('span', { class: 'lbl' }, 'Compare with'), h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, cmpRadios.map(function (x) { return x.el; }))),
+    h('div', { class: 'grp' }, h('span', { class: 'lbl' }, 'Only include'), picks.kinds.el, picks.units.el, picks.categories.el, picks.examiners.el, picks.locations.el, h('div', { class: 'field' }, h('label', null, 'Offence contains'), offenceIn), h('span', { class: 'lbl', style: 'margin-top:10px' }, 'Exhibit status (tick any)'), h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, statBoxes.map(function (x) { return x.el; })), h('p', { class: 'hint muted small', style: 'margin:6px 0 0' }, 'Leave all unticked to include every exhibit.')),
+    h('div', { class: 'grp' }, h('span', { class: 'lbl' }, 'Figures to show'), h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, measBoxes.map(function (x) { return x.el; })), h('div', { class: 'field', style: 'margin-top:10px' }, h('label', null, 'Order the table by'), sortSel)),
+    h('div', { class: 'grp' }, h('span', { class: 'lbl' }, 'Show these parts'), h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, secBoxes.map(function (x) { return x.el; }))),
+    h('div', { class: 'grp' }, h('span', { class: 'lbl' }, 'Report integrity'), h('label', { class: 'check' }, integBox, h('span', null, 'Check the ledger and show the result (on screen and in the CSV and PDF)')), h('p', { class: 'hint muted small', style: 'margin:6px 0 0' }, 'Untick to leave the integrity check out. The report then says it was not included.')),
+    h('div', { class: 'grp' }, h('div', { class: 'row2' }, h('div', { class: 'field' }, h('label', null, 'Target (days)'), targetIn), h('div', { class: 'field' }, h('label', null, 'Rows in table'), rowsIn))),
+    h('div', { class: 'run' }, runBtn));
+  var head = pageHead('Statistics', 'Choose the period, the section, station or unit, and what to measure. Every figure is worked out from the sealed custody record.', [csvBtn, pdfBtn]);
+  load(cfg); fillSaved(); sync();
+  setTimeout(run, 0);
+  return [head, h('div', { class: 'stats' }, builder, out)];
+};
+
+/* ---------- Reports ---------- */
+VIEWS.reports = async function () {
+  var rows = await getRegister(true);
+  var input = h('input', { type: 'text', list: 'exlist', placeholder: 'Start typing an exhibit number', autocomplete: 'off', class: 'mono' });
+  var dl = h('datalist', { id: 'exlist' }, rows.map(function (r) { return h('option', { value: r.ExhibitNo }, r.Category + ' ' + r.CaseRef); }));
+  function need() { var v = input.value.trim().toUpperCase(); if (!v) { toast('Choose an exhibit first.', 'err'); input.focus(); return null; } return v; }
+  async function exp(action, btn) { var old = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing...'; try { var r = await call(action); download(r.data, r.name, r.mime); toast('Downloaded ' + r.name, 'ok'); } catch (e) { if (!e.handled) toast(e.message, 'err'); } btn.disabled = false; btn.textContent = old; }
+  var out = [pageHead('Reports and exports', 'Reports are generated as PDFs and each one is recorded in the ledger with a fingerprint of the file.')];
+  if (S.can['report.make']) out.push(h('div', { class: 'panel' }, h('h2', null, 'Exhibit reports'), h('div', { class: 'toolbar' }, h('div', { class: 'field grow' }, h('label', null, 'Exhibit number'), input, dl),
+    h('button', { class: 'btn primary', onclick: function (e) { var v = need(); if (v) makeReport('report.coc', v, e.target); } }, 'Chain of custody PDF'),
+    h('button', { class: 'btn', onclick: function (e) { var v = need(); if (v) makeReport('report.lab', v, e.target); } }, 'Lab report PDF')),
+    h('p', { class: 'muted small', style: 'margin:0' }, 'The chain of custody report lists every movement, laboratory entry, amendment and photograph, and states whether the ledger verified at the moment it was generated.')));
+  var ex = [];
+  if (S.can['export.register']) ex.push(h('button', { class: 'btn primary', onclick: function (e) { exp('export.unit', e.target); } }, 'Download ECU register in the unit\u2019s sheet layout (CSV)'), h('button', { class: 'btn', onclick: function (e) { exp('export.register', e.target); } }, 'Download full exhibit register (CSV)'));
+  if (S.can['audit.read']) ex.push(h('button', { class: 'btn', onclick: function (e) { exp('export.audit', e.target); } }, 'Download full audit ledger (CSV)'));
+  if (ex.length) out.push(h('div', { class: 'panel' }, h('h2', null, 'Data exports'), h('div', { class: 'actions' }, ex), h('p', { class: 'muted small', style: 'margin-bottom:0' }, 'The ECU register export reproduces the columns of the unit\u2019s existing register sheet, filled in from the custody ledger. Exports are logged. Handle downloaded files according to the unit\u2019s classification rules.')));
+  return out;
+};
+
+/* ---------- Audit ---------- */
+/* ---------- Integrity check (used on the Audit screen and in Administration) ---------- */
+function integrityPanel() {
+  var out = h('div'), last = h('div', { class: 'muted small', style: 'margin:0 0 12px' }, 'Looking up the last check...');
+  var btn = h('button', { class: 'btn primary' }, 'Run a full integrity check now');
+  call('audit.lastCheck').then(function (r) {
+    last.textContent = r.last ? 'Last full check: ' + fmtT(r.last.at) + ', by ' + r.last.by + ', ' + (r.last.ok ? 'passed' : 'FAILED') + ' (' + r.last.events + ' entries).' : 'A full integrity check has not been run yet.';
+  }).catch(function () { last.textContent = ''; });
+  btn.addEventListener('click', async function () {
+    btn.disabled = true; btn.textContent = 'Checking every seal...'; out.innerHTML = '';
+    try {
+      var v = await call('audit.verify');
+      out.appendChild(h('div', { class: 'banner ' + (v.ok ? 'ok' : 'bad'), style: 'margin-top:14px' }, h('b', null, v.ok ? 'Passed. ' : 'FAILED. '),
+        v.ok ? 'All ' + v.events + ' entries are intact, linked in order, and match the system anchor. Checked in ' + (Math.max(1, Math.round((v.elapsedMs || 0) / 100) / 10)) + ' seconds. The check has been recorded in the ledger.'
+             : 'The ledger has been altered or damaged. Do not change any records. The administrators and supervisors have been emailed. Notify the unit head now.'));
+      if (!v.ok) out.appendChild(h('div', { class: 'tablewrap', style: 'margin-top:12px' }, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Entry'), h('th', null, 'Problem'))), h('tbody', null, v.problems.map(function (p) { return h('tr', null, h('td', { class: 'mono' }, '#' + p.seq), h('td', null, p.issue)); })))));
+      out.appendChild(h('p', { class: 'muted small mono' }, 'Ledger head: entry ' + v.headSeq + ' ' + v.headHash));
+      bellRefresh();
+      last.textContent = 'Last full check: just now, by ' + (v.by || 'you') + ', ' + (v.ok ? 'passed' : 'FAILED') + ' (' + v.events + ' entries).';
+    } catch (e) { if (!e.handled) out.appendChild(h('div', { class: 'banner err', style: 'margin-top:14px' }, e.message)); }
+    btn.disabled = false; btn.textContent = 'Run a full integrity check now';
+  });
+  return h('div', { class: 'panel' }, h('h2', null, 'Integrity check'),
+    h('p', { style: 'margin-top:0' }, 'Re-computes the cryptographic seal of every entry, checks that each one links to the one before, and compares the end of the ledger with a separate copy held by the system. Run it whenever you need assurance: before court, after any suspected problem, or at the interval the unit chooses. A large ledger can take a minute.'),
+    h('p', { class: 'small muted', style: 'margin-top:0' }, 'Each exhibit page also checks that exhibit\u2019s own entries every time it is opened, and the end of the ledger is checked every time something is recorded.'),
+    last, btn, out);
+}
+
+VIEWS.audit = async function () {
+  var tab = S.auditTab || 'ledger', page = 1, F = { exhibitNo: '', type: '', actor: '' }; S.auditTab = null;
+  var content = h('div'), tabbar = h('div', { class: 'tabs', role: 'tablist' });
+  var TABS = [['ledger', 'Ledger'], ['verify', 'Integrity check'], ['access', 'Access log']];
+  async function ledger() {
+    var d = await call('audit.list', Object.assign({ page: page }, F));
+    var ex = h('input', { type: 'search', placeholder: 'Exhibit no. (* and ? allowed)', value: F.exhibitNo, class: 'mono' }), ac = h('input', { type: 'search', placeholder: 'Person (* and ? allowed)', value: F.actor });
+    var ty = h('select', null, h('option', { value: '' }, 'Any entry type'), Object.keys(EVT_LABEL).map(function (k) { return h('option', { value: k }, EVT_LABEL[k]); })); ty.value = F.type;
+    function apply() { F = { exhibitNo: ex.value, type: ty.value, actor: ac.value }; page = 1; show(); }
+    ex.addEventListener('keydown', function (e) { if (e.key === 'Enter') apply(); }); ac.addEventListener('keydown', function (e) { if (e.key === 'Enter') apply(); }); ty.addEventListener('change', apply);
+    var tbl = d.rows.length ? h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, ['Entry', 'Recorded', 'Type', 'Exhibit', 'By', 'Summary', 'Seal'].map(function (x) { return h('th', null, x); }))),
+      h('tbody', null, d.rows.map(function (e) { return h('tr', null, h('td', { class: 'mono' }, '#' + e.seq), h('td', null, fmtT(e.at)), h('td', null, EVT_LABEL[e.type] || e.type), h('td', null, e.exhibitNo === '-' ? '' : h('a', { href: '#', class: 'mono', onclick: function (ev) { ev.preventDefault(); go('exhibit', e.exhibitNo); } }, e.exhibitNo)), h('td', null, e.actor.name), h('td', null, e.summary), h('td', { class: 'mono' }, e.hash)); })))) : empty('No entries match.');
+    return h('div', null, h('div', { class: 'toolbar' }, h('div', { class: 'field' }, ex), h('div', { class: 'field' }, ac), h('div', { class: 'field' }, ty), h('button', { class: 'btn', onclick: apply }, 'Filter')), tbl,
+      h('div', { class: 'pager' }, h('span', null, d.total + ' entries'), h('div', { class: 'actions' }, h('button', { class: 'btn sm', disabled: page <= 1, onclick: function () { page--; show(); } }, 'Newer'), h('button', { class: 'btn sm', disabled: page * d.pageSize >= d.total, onclick: function () { page++; show(); } }, 'Older'))));
+  }
+  function verify() { return integrityPanel(); }
+
+  async function access() {
+    var rows = await call('audit.access');
+    return rows.length ? h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, ['When', 'User', 'Action', 'Detail'].map(function (x) { return h('th', null, x); }))), h('tbody', null, rows.map(function (r) { return h('tr', null, h('td', null, fmtT(r.at)), h('td', null, r.user), h('td', null, r.action), h('td', { class: 'mono' }, r.detail)); })))) : empty('Nothing logged yet.');
+  }
+  async function show() {
+    tabbar.innerHTML = '';
+    TABS.forEach(function (t) { tabbar.appendChild(h('button', { role: 'tab', 'aria-selected': String(tab === t[0]), onclick: function () { tab = t[0]; show(); } }, t[1])); });
+    content.innerHTML = ''; content.appendChild(h('div', { class: 'loading' }, h('div', { class: 'spinner dark' })));
+    try { var n = tab === 'ledger' ? await ledger() : tab === 'verify' ? verify() : await access(); content.innerHTML = ''; content.appendChild(n); }
+    catch (e) { content.innerHTML = ''; if (!e.handled) content.appendChild(h('div', { class: 'banner err' }, e.message)); }
+  }
+  setTimeout(show, 0);
+  return [pageHead('Audit and integrity', 'The complete record of every action, who did it, and proof that it has not been changed.'), tabbar, content];
+};
+
+/* ---------- Administration ---------- */
+VIEWS.admin = async function () {
+  var tab = 'users', content = h('div'), tabbar = h('div', { class: 'tabs', role: 'tablist' });
+  async function users() {
+    var rows = await call('admin.users');
+    function tempShown(addr, pw, emailed, what) {
+      var box = h('input', { type: 'text', readonly: true, value: pw, class: 'mono', style: 'font-size:18px;letter-spacing:1px', onclick: function (e) { e.target.select(); } });
+      openModal({ title: 'Temporary password', body: h('div', { style: 'display:flex;flex-direction:column;gap:12px' },
+        h('p', { style: 'margin:0' }, 'The account for ' + addr + ' was ' + what + '. Give them this temporary password. It is shown only now.'), box,
+        h('div', { class: 'banner ' + (emailed ? 'ok' : 'warn') }, emailed ? 'It was also emailed to ' + addr + '.' : 'It could not be emailed, so give it to them yourself.'),
+        h('p', { class: 'muted small', style: 'margin:0' }, 'They must choose their own password the first time they sign in.')), actions: [{ label: 'Copy', onClick: function () { try { navigator.clipboard.writeText(pw); toast('Copied.', 'ok'); } catch (e) { box.select(); } return false; } }, { label: 'Done', kind: 'primary' }] });
+    }
+    function edit(u) {
+      u = u || { Active: 'Yes', Role: 'CUSTODIAN' };
+      var email = h('input', { type: 'email', 'data-name': 'email', value: u.Email || '', disabled: !!u.Email }), name = h('input', { type: 'text', 'data-name': 'name', value: u.Name || '' });
+      var rank = h('input', { type: 'text', 'data-name': 'rank', value: u.Rank || '' }), reg = h('input', { type: 'text', 'data-name': 'regNo', value: u.RegNo || '' });
+      var role = h('select', { 'data-name': 'role' }, Object.keys(S.cfg.roleLabels).map(function (k) { return h('option', { value: k }, S.cfg.roleLabels[k]); })); role.value = u.Role;
+      var act = h('select', { 'data-name': 'active' }, h('option', { value: 'Yes' }, 'Active'), h('option', { value: 'No' }, 'Inactive')); act.value = u.Active;
+      var body = h('div', { class: 'grid' }, fld('Email address', email, 'They sign in with this address. It cannot be changed later.', true), fld('Full name', name, null, true), fld('Rank', rank), fld('Registration number', reg), fld('Role', role, null, true), fld('Status', act));
+      openModal({ title: u.Email ? 'Edit user' : 'Add user', body: body, actions: [{ label: 'Cancel' }, { label: 'Save user', kind: 'primary', onClick: async function () {
+        var r = await call('admin.userSave', { email: email.value, name: name.value, rank: rank.value, regNo: reg.value, role: role.value, active: act.value }); toast('User saved.', 'ok'); show();
+        if (r && r.tempPassword) tempShown(r.email, r.tempPassword, r.emailed, 'created');
+      } }] });
+    }
+    return h('div', null, h('div', { class: 'actions', style: 'margin-bottom:14px' }, h('button', { class: 'btn primary', onclick: function () { edit(); } }, 'Add user')),
+      h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, ['Name', 'Email', 'Rank and reg. no.', 'Role', 'Status', 'Last sign-in', ''].map(function (x) { return h('th', null, x); }))),
+        h('tbody', null, rows.map(function (u) {
+          var status = [u.Active === 'Yes' ? h('span', { class: 'pill p-lab-done' }, 'Active') : h('span', { class: 'pill p-closed' }, 'Inactive')];
+          if (u.Locked === 'Yes') status.push(' ', h('span', { class: 'pill', style: 'background:var(--bad-soft);color:var(--bad)' }, 'Locked'));
+          else if (u.HasPassword !== 'Yes') status.push(' ', h('span', { class: 'pill p-lab-open' }, 'No password'));
+          else if (u.MustChange === 'Yes') status.push(' ', h('span', { class: 'pill p-lab-open' }, 'Temporary password'));
+          var acts = [h('button', { class: 'btn sm', onclick: function () { edit(u); } }, 'Edit')];
+          if (u.Email.toLowerCase() !== S.user.email.toLowerCase()) acts.push(h('button', { class: 'btn sm', onclick: async function () {
+            if (!(await confirmBox('Reset password', 'Issue ' + u.Name + ' a new temporary password? Their current password stops working and any session they have open ends.', 'Reset password'))) return;
+            try { var r = await call('admin.userReset', { email: u.Email }); tempShown(r.email, r.tempPassword, r.emailed, 'given a new password'); show(); } catch (e) { if (!e.handled) toast(e.message, 'err'); }
+          } }, 'Reset password'));
+          if (u.Locked === 'Yes') acts.push(h('button', { class: 'btn sm', onclick: async function () { try { await call('admin.userUnlock', { email: u.Email }); toast('Unlocked ' + u.Name + '.', 'ok'); show(); } catch (e) { if (!e.handled) toast(e.message, 'err'); } } }, 'Unlock'));
+          return h('tr', null, h('td', null, h('b', null, u.Name)), h('td', null, u.Email), h('td', null, [u.Rank, u.RegNo].filter(Boolean).join(', ')), h('td', null, S.cfg.roleLabels[u.Role] || u.Role), h('td', null, status), h('td', null, u.LastLogin ? fmtT(u.LastLogin) : 'Never'), h('td', null, h('div', { class: 'actions' }, acts)));
+        })))),
+      h('p', { class: 'muted small' }, 'Users are never deleted, so the history of who did what stays complete. Set a user to Inactive to remove their access.'));
+  }
+  async function settings() {
+    var rows = await call('admin.settings'), inputs = {};
+    var body = h('div', { style: 'display:flex;flex-direction:column;gap:16px' }, rows.map(function (r) {
+      var long = r.Value.length > 60 || /Pattern|Categories|UnitAliases/.test(r.Key);
+      var c = long ? h('textarea', { style: 'min-height:60px', class: /Pattern/.test(r.Key) ? 'mono' : '' }) : h('input', { type: 'text' }); c.value = r.Value; inputs[r.Key] = c;
+      return fld(r.Key, c, r.Description);
+    }));
+    var save = h('button', { class: 'btn primary', onclick: async function () {
+      var vals = {}; Object.keys(inputs).forEach(function (k) { vals[k] = inputs[k].value; });
+      save.disabled = true;
+      try { await call('admin.settingsSave', { values: vals }); toast('Settings saved. Reload the page to apply new formats.', 'ok'); }
+      catch (e) { if (!e.handled) toast(e.message, 'err'); }
+      save.disabled = false;
+    } }, 'Save settings');
+    function logoBox(slot, title, help, fallbackSrc) {
+      var logo = null, prev = h('div', { style: 'min-height:72px;display:flex;align-items:center;gap:14px;flex-wrap:wrap' });
+      var fileIn = h('input', { type: 'file', accept: 'image/png,image/jpeg', hidden: true });
+      function drawLogo() {
+        prev.innerHTML = '';
+        var src = logo && logo.has ? logo.dataUrl : fallbackSrc;
+        prev.appendChild(src ? h('img', { src: src, alt: title, style: 'height:64px;width:auto;border:1px solid var(--line);padding:6px;background:repeating-conic-gradient(#e8edf3 0% 25%,#fff 0% 50%) 0 0/14px 14px' }) : h('span', { class: 'muted' }, 'No logo added yet.'));
+        if (!(logo && logo.has) && fallbackSrc) prev.appendChild(h('span', { class: 'muted small' }, 'Built-in logo in use.'));
+        prev.appendChild(h('button', { type: 'button', class: 'btn sm', onclick: function () { fileIn.click(); } }, logo && logo.has ? 'Replace logo' : (fallbackSrc ? 'Use my own logo' : 'Add logo')));
+        if (logo && logo.has) prev.appendChild(h('button', { type: 'button', class: 'btn sm', onclick: async function () { try { await call('admin.logoSave', { slot: slot, dataUrl: '' }); logo = { has: false, dataUrl: '' }; drawLogo(); await refreshBrand(); toast('Logo removed.', 'ok'); } catch (e) { if (!e.handled) toast(e.message, 'err'); } } }, fallbackSrc ? 'Go back to the built-in logo' : 'Remove'));
+      }
+      function shrink(file) {
+        return new Promise(function (resolve, reject) {
+          var rd = new FileReader();
+          rd.onerror = function () { reject(new Error('That file could not be read.')); };
+          rd.onload = function () {
+            var im = new Image();
+            im.onerror = function () { reject(new Error('That file is not a picture the system can read. Use a PNG or JPEG.')); };
+            im.onload = function () {
+              var scale = Math.min(1, 320 / im.height, 640 / im.width), tries = 0, out = '';
+              while (tries < 6) {
+                var w = Math.max(1, Math.round(im.width * scale)), hh = Math.max(1, Math.round(im.height * scale));
+                var cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+                var cx = cv.getContext('2d'); cx.drawImage(im, 0, 0, w, hh);
+                out = cv.toDataURL('image/png');
+                if (out.length <= 44000) return resolve(out);
+                out = cv.toDataURL('image/jpeg', 0.85);
+                if (out.length <= 44000) return resolve(out);
+                scale *= 0.75; tries++;
+              }
+              reject(new Error('The picture is too detailed to store. Use a simpler or smaller logo.'));
+            };
+            im.src = rd.result;
+          };
+          rd.readAsDataURL(file);
+        });
+      }
+      fileIn.addEventListener('change', async function () {
+        var f = fileIn.files[0]; fileIn.value = ''; if (!f) return;
+        try { var d = await shrink(f); await call('admin.logoSave', { slot: slot, dataUrl: d }); logo = { has: true, dataUrl: d }; drawLogo(); await refreshBrand(); toast('Logo saved.', 'ok'); }
+        catch (e) { if (!e.handled) toast(e.message, 'err'); }
+      });
+      var box = h('div', { class: 'field', style: 'margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line-soft)' }, h('label', null, title), prev, fileIn, h('p', { class: 'muted small', style: 'margin:6px 0 0' }, help));
+      call('admin.logo', { slot: slot }).then(function (r) { logo = r; if (r.fallback) fallbackSrc = r.fallback; drawLogo(); }).catch(function () { logo = { has: false, dataUrl: '' }; drawLogo(); });
+      drawLogo();
+      return box;
+    }
+    function refreshBrand() { return loadBrand(); }
+    var logoBoxes = [
+      logoBox('csmu', 'CSMU logo', 'The built-in CSMU logo is used until you add your own. It is shown first when signing in, faded behind every page, and at the top of every PDF report. A PNG with a transparent background looks best. It is reduced in size automatically. Changes are logged.', ''),
+      logoBox('ecu', 'ECU logo', 'Shown after the CSMU logo when signing in, and small at the top left of the menu. The built-in ECU logo is used until you add your own.', ECU_DEFAULT)
+    ];
+    return h('div', { class: 'panel' }, h('h2', null, 'System settings'), logoBoxes, h('div', { class: 'banner warn', style: 'margin-bottom:14px' }, 'Set the case reference and exhibit number patterns to match the official TTPS formats. Changes are logged. Reload the page after saving for new patterns to apply on forms.'), body, h('div', { style: 'margin-top:16px' }, save));
+  }
+  async function unitNames() {
+    var r = await call('admin.unitNames'), edits = {}, q = '';
+    var wrap = h('div', { class: 'panel' }), listEl = h('div');
+    var save = h('button', { type: 'button', class: 'btn primary', disabled: true }, 'Save changes');
+    var find = h('input', { type: 'search', placeholder: 'Find a section, station or unit', 'aria-label': 'Find a unit', style: 'max-width:320px', oninput: function () { q = find.value.trim().toLowerCase(); draw(); } });
+    function edit(u) { return edits[u.key] || (edits[u.key] = { fullName: u.fullName, type: u.type }); }
+    function draw() {
+      listEl.innerHTML = '';
+      var shown = r.units.filter(function (u) { return !q || (u.recorded + ' ' + (u.fullName || '') + ' ' + u.others.join(' ')).toLowerCase().indexOf(q) >= 0; });
+      if (!shown.length) { listEl.appendChild(h('p', { class: 'muted' }, r.units.length ? 'Nothing matches that search.' : 'No units have been recorded yet.')); return; }
+      listEl.appendChild(h('div', { class: 'tablewrap' }, h('table', { class: 'fig' },
+        h('thead', null, h('tr', null, h('th', null, 'As recorded'), h('th', { class: 'n' }, 'Exhibits'), h('th', null, 'Full name'), h('th', null, 'Type'))),
+        h('tbody', null, shown.map(function (u) {
+          var cur = edits[u.key] || { fullName: u.fullName, type: u.type };
+          var inp = h('input', { type: 'text', maxlength: 120, value: cur.fullName, placeholder: 'Write the full name', 'aria-label': 'Full name for ' + u.recorded, style: 'width:100%;min-width:240px', oninput: function () { edit(u).fullName = inp.value; save.disabled = false; } });
+          var sel = h('select', { 'aria-label': 'Type for ' + u.recorded, onchange: function () { edit(u).type = sel.value; save.disabled = false; } },
+            h('option', { value: '' }, 'Automatic (' + u.autoType + ')'), r.types.map(function (t) { return h('option', { value: t }, t); }));
+          sel.value = cur.type || '';
+          return h('tr', null, h('td', { class: 'name' }, u.recorded, u.others.length ? h('small', { class: 'muted', style: 'display:block' }, 'Also written: ' + u.others.join(', ')) : null), h('td', { class: 'n' }, u.count), h('td', null, inp), h('td', null, sel));
+        })))));
+    }
+    save.onclick = async function () {
+      var names = Object.keys(edits).map(function (k) { return { key: k, fullName: edits[k].fullName, type: edits[k].type }; });
+      if (!names.length) return;
+      save.disabled = true;
+      try { var res = await call('admin.unitNamesSave', { names: names }); toast(plural(res.changed, 'unit', 'units') + ' updated. Reports use the changes straight away.'); r = await call('admin.unitNames'); edits = {}; draw(); }
+      catch (e) { save.disabled = false; if (!e.handled) toast(e.message, e.code === 'NO_CHANGE' ? '' : 'err'); }
+    };
+    wrap.appendChild(h('h2', null, 'Unit names and types'));
+    wrap.appendChild(h('p', { class: 'note' }, 'Write each section, station or unit out in full, for example "Arima Criminal Investigations Department", and choose its type. Different spellings of the same place are already joined, so one name covers them all. Reports and statistics use the name and type you set here; the exhibit records keep what was originally entered. Where no type is chosen, it is guessed from words in the name (Station, Section, Unit, Division) and shown as Other if none is found, so set the type for names such as "HBI R2" or "CTU".' + (r.kept ? ' ' + plural(r.kept, 'saved entry is', 'saved entries are') + ' kept for spellings not currently in the register.' : '')));
+    wrap.appendChild(h('div', { style: 'display:flex;gap:12px;align-items:center;margin:12px 0;flex-wrap:wrap' }, find, save));
+    wrap.appendChild(listEl); draw();
+    return wrap;
+  }
+  async function show() {
+    tabbar.innerHTML = '';
+    [['users', 'Users and roles'], ['units', 'Unit names and types'], ['integrity', 'Integrity check'], ['settings', 'Settings']].forEach(function (t) { tabbar.appendChild(h('button', { role: 'tab', 'aria-selected': String(tab === t[0]), onclick: function () { tab = t[0]; show(); } }, t[1])); });
+    content.innerHTML = ''; content.appendChild(h('div', { class: 'loading' }, h('div', { class: 'spinner dark' })));
+    try { var n = tab === 'users' ? await users() : tab === 'units' ? await unitNames() : tab === 'integrity' ? integrityPanel() : await settings(); content.innerHTML = ''; content.appendChild(n); }
+    catch (e) { content.innerHTML = ''; if (!e.handled) content.appendChild(h('div', { class: 'banner err' }, e.message)); }
+  }
+  setTimeout(show, 0);
+  return [pageHead('Administration', 'Manage who can use the system and how it is configured. Administrators cannot log or move exhibits.'), tabbar, content];
+};
+
+/* ============================ BOOT ============================ */
+window.addEventListener('unhandledrejection', function (ev) { if (ev.reason && !ev.reason.handled) toast(ev.reason.message || 'Something went wrong.', 'err'); });
+(async function boot() {
+  if ('serviceWorker' in navigator && API_URL && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function () { /* the app still works without it */ }); }
+  var t = kept();
+  if (!t) { showLogin(); return; }
+  S.token = t;
+  try { enterApp(await call('session.start')); }
+  catch (e) { if (!e.handled) showLogin(); }
+})();
+</script>
+</body>
+</html>

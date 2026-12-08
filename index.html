@@ -5,14 +5,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e1b2c">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Portal">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="config.js"></script>
 <title>Secure Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -874,8 +866,8 @@ VIEWS.dashboard = async function () {
     h('div', { class: 'panel' }, h('h2', null, 'Examiner workload (open examinations)'), bars(d.workload)),
     h('div', { class: 'panel' }, h('h2', null, 'By category'), bars(d.byCat))));
   var recent = d.recent.length ? h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, ['Entry', 'Recorded', 'Exhibit', 'By', 'What happened'].map(function (x) { return h('th', null, x); }))),
-    h('tbody', null, d.recent.map(function (e) { return h('tr', Object.assign({}, e.exhibitNo !== '-' ? { class: 'click', tabindex: '0', onclick: function () { go('exhibit', e.exhibitNo); } } : {}), h('td', { class: 'mono' }, '#' + e.seq), h('td', null, fmtT(e.at)), h('td', { class: 'mono' }, e.exhibitNo === '-' ? '' : e.exhibitNo), h('td', null, e.actor), h('td', null, e.summary)); })))) : empty('No activity recorded yet.');
-  nodes.push(h('div', { class: 'panel' }, h('h2', null, 'Recent activity'), recent));
+    h('tbody', null, d.recent.map(function (e) { return h('tr', Object.assign({}, e.exhibitNo !== '-' ? { class: 'click', tabindex: '0', onclick: function () { go('exhibit', e.exhibitNo); } } : {}), h('td', { class: 'mono' }, '#' + e.seq), h('td', null, fmtT(e.at)), h('td', { class: 'mono' }, e.exhibitNo === '-' ? '' : e.exhibitNo), h('td', null, e.actor), h('td', null, e.summary)); })))) : empty(d.recentOwn ? 'You have not recorded anything yet.' : 'No activity recorded yet.');
+  nodes.push(h('div', { class: 'panel' }, h('h2', null, d.recentOwn ? 'Your recent activity' : 'Recent activity'), recent));
   return nodes;
 };
 

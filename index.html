@@ -138,6 +138,7 @@ tr.click:focus-visible{outline-offset:-3px}
 .tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;font-weight:500;color:var(--muted);white-space:nowrap}
 .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--steel)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin:0}
+.facts>div{min-width:0}
 .facts dt{font-size:12.5px;color:var(--muted)} .facts dd{margin:0 0 6px;font-weight:500;word-break:break-word}
 details.sec{border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:16px}
 details.sec>summary{padding:14px 18px;cursor:pointer;font-weight:600;list-style:none}
@@ -282,6 +283,18 @@ td.age.hot{background:var(--bad-soft);color:var(--bad);font-weight:600}
   .evt dl{grid-template-columns:1fr}
 }
 
+/* exhibit summary: three clear blocks, each with a headline and labelled lines */
+.xsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));padding:0;overflow:hidden}
+.xsum>section{padding:16px 20px;border-left:1px solid var(--line-soft);min-width:0}
+.xsum>section:first-child{border-left:0}
+.xsum h3{margin:0 0 10px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.xsum .big{margin-bottom:12px;display:flex}
+.xsum .big .pill{font-size:14.5px;padding:6px 14px}
+.xsum .row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line-soft);font-size:14px}
+.xsum .row span{color:var(--muted)}
+.xsum .row b{font-weight:600;text-align:right;word-break:break-word}
+.xsum .row b.none{color:var(--muted);font-weight:400}
+@media (max-width:640px){.xsum>section{border-left:0;border-top:1px solid var(--line-soft)}.xsum>section:first-child{border-top:0}}
 /* branding: ECU logo in the menu, CSMU logo faded behind the page, sign-in splash */
 .brand{display:flex;align-items:center;gap:10px}
 .brand .bl{width:46px;height:46px;flex:none;object-fit:contain;filter:drop-shadow(0 0 1.5px #9fb2cb)}
@@ -841,7 +854,7 @@ function checkRecord(root, rec, names, includeNo) {
 }
 function dlList(pairs) {
   var dl = h('dl', { class: 'facts' });
-  pairs.forEach(function (p) { if (p[1] === '' || p[1] == null) return; dl.appendChild(h('dt', null, p[0])); dl.appendChild(h('dd', null, p[1])); });
+  pairs.forEach(function (p) { if (p[1] === '' || p[1] == null) return; dl.appendChild(h('div', null, h('dt', null, p[0]), h('dd', null, p[1]))); });
   return dl;
 }
 
@@ -1243,7 +1256,14 @@ VIEWS.exhibit = async function (exNo) {
     h('button', { class: 'btn sm', onclick: function () { go('register'); }, style: 'margin-bottom:12px' }, 'Back to register'),
     h('div', { class: 'pagehead', style: 'margin-bottom:12px' }, h('div', null, h('h1', { class: 'mono' }, rec.ExhibitNo),
       h('p', null, rec.Category + ': ' + rec.Description + '. Case ' + rec.CaseRef + '.')), h('div', { class: 'actions' }, acts)));
-  var strip = h('div', { class: 'panel' }, dlList([['Location', locPill(rec.Location)], ['Current holder', rec.Holder], ['Last movement', fmtT(rec.LastMovementAt)], ['Seal number', rec.SealNo || 'None recorded'], ['Examination', labPill(rec.LabStatus)], ['Examiner', rec.Examiner]]));
+  function sx(title, pill, rows) {
+    return h('section', null, h('h3', null, title), h('div', { class: 'big' }, pill),
+      rows.map(function (r) { var empty = r[1] === '' || r[1] == null; return h('div', { class: 'row' }, h('span', null, r[0]), h('b', { class: empty ? 'none' : '' }, empty ? r[2] || 'Not recorded' : r[1])); }));
+  }
+  var strip = h('div', { class: 'panel xsum' },
+    sx('Where it is', locPill(rec.Location), [['Held by', rec.Holder, 'Nobody'], ['Last moved', rec.LastMovementAt ? fmtT(rec.LastMovementAt) : '']]),
+    sx('Examination', labPill(rec.LabStatus), [['Examiner', rec.Examiner, 'Not assigned']]),
+    sx('Security', h('span', { class: 'pill p-lab-none' }, rec.SealNo ? 'Sealed' : 'No seal recorded'), [['Seal number', rec.SealNo, 'None recorded']]));
   var sibs = (await getRegister(false)).filter(function (r) { return r.CaseRef === rec.CaseRef && r.ExhibitNo !== rec.ExhibitNo; });
   var siblings = sibs.length ? h('div', { class: 'panel', style: 'margin-top:12px;padding:14px 18px' }, h('b', null, 'Other exhibits in case ' + rec.CaseRef + ': '),
     sibs.map(function (r) { return h('a', { href: '#', class: 'mono', style: 'margin-right:14px', onclick: function (e) { e.preventDefault(); go('exhibit', r.ExhibitNo); } }, r.ExhibitNo); }), h('a', { href: '#', style: 'margin-left:6px', onclick: function (e) { e.preventDefault(); go('case', rec.CaseRef); } }, 'View case')) : null;
@@ -2030,7 +2050,7 @@ VIEWS.admin = async function () {
       try { var res = await call('admin.unitNamesSave', { names: names }); toast(plural(res.changed, 'unit', 'units') + ' updated. Reports use the changes straight away.'); r = await call('admin.unitNames'); edits = {}; draw(); }
       catch (e) { save.disabled = false; if (!e.handled) toast(e.message, e.code === 'NO_CHANGE' ? '' : 'err'); }
     };
-    wrap.appendChild(h('h2', null, 'Unit names and types'));
+    wrap.appendChild(h('h2', null, 'Unit names and types'));https://github.com/bizzysignal/tone/blob/main/index.html
     wrap.appendChild(h('p', { class: 'note' }, 'Write each section, station or unit out in full, for example "Arima Criminal Investigations Department", and choose its type. Different spellings of the same place are already joined, so one name covers them all. Reports and statistics use the name and type you set here; the exhibit records keep what was originally entered. Where no type is chosen, it is guessed from words in the name (Station, Section, Unit, Division) and shown as Other if none is found, so set the type for names such as "HBI R2" or "CTU".' + (r.kept ? ' ' + plural(r.kept, 'saved entry is', 'saved entries are') + ' kept for spellings not currently in the register.' : '')));
     wrap.appendChild(h('div', { style: 'display:flex;gap:12px;align-items:center;margin:12px 0;flex-wrap:wrap' }, find, save));
     wrap.appendChild(listEl); draw();

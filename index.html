@@ -1181,7 +1181,7 @@ function eventCard(e, idx) {
     h('article', { class: 'evt' },
       h('header', null, h('h3', null, title, tags, h('small', null, fmtT(e.at))), h('span', { class: 'sealchip' + (e.ok ? '' : ' bad'), title: 'Seal ' + e.hash }, (e.ok ? 'sealed ' : 'SEAL BROKEN ') + e.hash.slice(0, 8))),
       h('dl', null, rows),
-      h('footer', null, h('span', null, 'Recorded by ' + e.actor.name + ' (' + (S.cfg.roleLabels[e.actor.role] || e.actor.role) + ')'), h('span', { class: 'mono' }, 'Entry #' + e.seq))));
+      h('footer', null, h('span', null, e.actor.name ? 'Recorded by ' + e.actor.name + ' (' + (S.cfg.roleLabels[e.actor.role] || e.actor.role) + ')' : ''), h('span', { class: 'mono' }, 'Entry #' + e.seq))));
   return li;
 }
 
@@ -2050,7 +2050,7 @@ VIEWS.admin = async function () {
       try { var res = await call('admin.unitNamesSave', { names: names }); toast(plural(res.changed, 'unit', 'units') + ' updated. Reports use the changes straight away.'); r = await call('admin.unitNames'); edits = {}; draw(); }
       catch (e) { save.disabled = false; if (!e.handled) toast(e.message, e.code === 'NO_CHANGE' ? '' : 'err'); }
     };
-    wrap.appendChild(h('h2', null, 'Unit names and types'));https://github.com/bizzysignal/tone/blob/main/index.html
+    wrap.appendChild(h('h2', null, 'Unit names and types'));
     wrap.appendChild(h('p', { class: 'note' }, 'Write each section, station or unit out in full, for example "Arima Criminal Investigations Department", and choose its type. Different spellings of the same place are already joined, so one name covers them all. Reports and statistics use the name and type you set here; the exhibit records keep what was originally entered. Where no type is chosen, it is guessed from words in the name (Station, Section, Unit, Division) and shown as Other if none is found, so set the type for names such as "HBI R2" or "CTU".' + (r.kept ? ' ' + plural(r.kept, 'saved entry is', 'saved entries are') + ' kept for spellings not currently in the register.' : '')));
     wrap.appendChild(h('div', { style: 'display:flex;gap:12px;align-items:center;margin:12px 0;flex-wrap:wrap' }, find, save));
     wrap.appendChild(listEl); draw();

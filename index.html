@@ -1181,7 +1181,7 @@ function eventCard(e, idx) {
     h('article', { class: 'evt' },
       h('header', null, h('h3', null, title, tags, h('small', null, fmtT(e.at))), h('span', { class: 'sealchip' + (e.ok ? '' : ' bad'), title: 'Seal ' + e.hash }, (e.ok ? 'sealed ' : 'SEAL BROKEN ') + e.hash.slice(0, 8))),
       h('dl', null, rows),
-      h('footer', null, h('span', null, e.actor.name ? 'Recorded by ' + e.actor.name + ' (' + (S.cfg.roleLabels[e.actor.role] || e.actor.role) + ')' : ''), h('span', { class: 'mono' }, 'Entry #' + e.seq))));
+      h('footer', null, h('span', null, 'Recorded by ' + e.actor.name + (e.actor.role === 'SYSTEM' ? '' : ' (' + (S.cfg.roleLabels[e.actor.role] || e.actor.role) + ')')), h('span', { class: 'mono' }, 'Entry #' + e.seq))));
   return li;
 }
 
